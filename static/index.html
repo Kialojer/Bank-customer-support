@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank AI · Interactive Support, Simulator &amp; LangGraph Studio</title>
+  <style>
+    :root {
+      --navy-dark: #091f36;
+      --navy: #0b3b66;
+      --blue: #0070c0;
+      --blue-soft: #e0f0ff;
+      --bg-canvas: #dce4ef;
+      --chat-well: #e9eff7;
+      --surface: #ffffff;
+      --border-strong: #94a3b8;
+      --border-card: #b8c7d9;
+      --border-soft: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --green: #047857;
+      --green-soft: #d1fae5;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, var(--navy-dark), var(--navy));
+      border-bottom: 2px solid #1e4d7b;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 16px rgba(9, 31, 54, 0.22);
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #0088e8, #38bdf8);
+      color: #072038; display: grid; place-items: center;
+      font-weight: 800; font-size: 16px;
+      box-shadow: 0 3px 10px rgba(0, 136, 232, 0.35);
+    }
+
+    .brand-text h1 { font-size: 16.5px; font-weight: 700; color: #ffffff; line-height: 1.2; }
+    .brand-text p { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+
+    .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .pill {
+      font-size: 11.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12); color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
+    .pill .dot.warn { background: #fbbf24; }
+
+    .lang-switch {
+      display: inline-flex; background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 9px; padding: 2px;
+    }
+
+    .lang-btn {
+      border: none; background: transparent; color: #cbd5e1;
+      font-size: 11.5px; font-weight: 700; padding: 5px 11px;
+      border-radius: 7px; cursor: pointer; transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: #ffffff; color: var(--navy-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .workspace {
+      flex: 1; max-width: 1480px; width: 100%; margin: 0 auto;
+      padding: 20px 22px 26px; display: grid;
+      grid-template-columns: 1.08fr 1fr; gap: 20px; align-items: start;
+    }
+
+    @media (max-width: 1060px) { .workspace { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface); border: 1.8px solid var(--border-strong);
+      border-radius: 16px; box-shadow: 0 8px 26px rgba(15, 23, 42, 0.10);
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+
+    .panel-header {
+      padding: 13px 18px; border-bottom: 1.5px solid var(--border-card);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; background: #f1f5f9;
+    }
+
+    .panel-title {
+      font-size: 14px; font-weight: 700; color: var(--navy-dark);
+      display: flex; align-items: center; gap: 9px;
+    }
+
+    .step-badge {
+      background: var(--navy); color: #fff; font-size: 11.5px;
+      font-weight: 700; padding: 2px 9px; border-radius: 6px;
+    }
+
+    .customer-bar {
+      padding: 12px 18px; border-bottom: 1.5px solid var(--border-card);
+      background: #ffffff; display: flex; flex-direction: column; gap: 9px;
+    }
+
+    .customer-controls {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+
+    .customer-tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+
+    .cust-btn {
+      border: 1.5px solid var(--border-strong); background: #f1f5f9; color: var(--text);
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+
+    .cust-btn:hover { border-color: var(--blue); background: var(--blue-soft); color: var(--navy-dark); }
+    .cust-btn.active {
+      background: var(--navy); color: #fff; border-color: var(--navy-dark);
+      box-shadow: 0 2px 6px rgba(11, 59, 102, 0.28);
+    }
+
+    .reset-btn {
+      border: 1.5px solid var(--border-strong); background: #ffffff; color: var(--navy);
+      padding: 6px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .reset-btn:hover { background: #f1f5f9; border-color: var(--navy); }
+
+    .customer-meta { display: flex; gap: 7px; flex-wrap: wrap; font-size: 11.5px; }
+
+    .meta-chip {
+      padding: 4px 10px; border-radius: 7px; background: #edf2f7;
+      color: #1e293b; border: 1px solid #cbd5e1; font-weight: 500;
+    }
+    .meta-chip.opt-yes { background: var(--green-soft); color: #065f46; border: 1.5px solid #34d399; font-weight: 700; }
+    .meta-chip.opt-no { background: var(--red-soft); color: #991b1b; border: 1.5px solid #f87171; font-weight: 700; }
+
+    /* Scenario controls bar */
+    .scenario-bar {
+      padding: 10px 18px; border-bottom: 1.5px solid var(--border-card);
+      background: #f8fafc; display: grid;
+      grid-template-columns: 1.4fr 0.9fr 0.7fr 0.8fr auto;
+      gap: 8px; align-items: end;
+    }
+
+    @media (max-width: 700px) { .scenario-bar { grid-template-columns: 1fr 1fr; } }
+
+    .sc-field { display: flex; flex-direction: column; gap: 3px; }
+    .sc-field label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .sc-field select, .sc-field input[type="number"] {
+      border: 1.5px solid var(--border-strong); background: #fff; color: var(--text);
+      border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 600; outline: none;
+    }
+    .sc-field select:focus, .sc-field input:focus { border-color: var(--blue); }
+
+    .sc-check {
+      display: flex; align-items: center; gap: 5px; font-size: 11.5px;
+      font-weight: 700; color: var(--navy-dark); padding-bottom: 6px; cursor: pointer;
+    }
+
+    .chat-feed {
+      padding: 18px; min-height: 330px; max-height: 440px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 15px;
+      background: var(--chat-well);
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .empty-state {
+      margin: auto; text-align: center; max-width: 460px; padding: 22px 18px;
+      background: #ffffff; border: 1.5px dashed var(--border-strong);
+      border-radius: 14px; color: var(--muted);
+    }
+    .empty-state h3 { color: var(--navy-dark); font-size: 15px; margin-bottom: 6px; }
+    .empty-state p { font-size: 12.5px; line-height: 1.55; }
+
+    .msg-group { display: flex; flex-direction: column; gap: 9px; animation: fadeUp 0.22s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .bubble-user {
+      align-self: flex-end; background: var(--navy); color: #fff;
+      padding: 10px 15px; border-radius: 14px 14px 4px 14px; max-width: 82%;
+      font-size: 13px; line-height: 1.45; border: 1px solid var(--navy-dark);
+      box-shadow: 0 3px 10px rgba(11, 59, 102, 0.22);
+    }
+
+    .agent-card {
+      align-self: flex-start; background: #ffffff;
+      border: 1.6px solid var(--border-strong);
+      border-radius: 4px 14px 14px 14px; padding: 13px 15px; max-width: 95%;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .route-header {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding-bottom: 6px; border-bottom: 1px solid #e2e8f0;
+    }
+
+    .route-tag {
+      font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 6px;
+      text-transform: uppercase; letter-spacing: 0.35px;
+    }
+    .route-support  { background: var(--red-soft); color: var(--red); border: 1.5px solid #f87171; }
+    .route-simulate { background: var(--amber-soft); color: var(--amber); border: 1.5px solid #fbbf24; }
+    .route-offer    { background: var(--purple-soft); color: var(--purple); border: 1.5px solid #a78bfa; }
+    .route-explain  { background: var(--blue-soft); color: var(--blue); border: 1.5px solid #60a5fa; }
+    .route-greeting { background: var(--green-soft); color: var(--green); border: 1.5px solid #34d399; }
+
+    .dept-label { font-size: 12px; font-weight: 700; color: #334155; }
+    .agent-reply { font-size: 13.2px; line-height: 1.55; color: var(--text); }
+
+    .sim-box {
+      border-radius: 9px; padding: 9px 12px; font-size: 12px;
+      background: #fffbeb; border: 1.4px solid #f59e0b; color: #78350f;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    .sim-box strong { color: #0f172a; font-size: 13px; }
+
+    .upsell-box {
+      border-radius: 10px; padding: 11px 13px; font-size: 12.2px; line-height: 1.48;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .upsell-box.eligible { background: linear-gradient(135deg, #ecfdf5, #e0f2fe); border: 1.6px solid #10b981; }
+    .upsell-box.blocked { background: #f1f5f9; border: 1.5px dashed #64748b; color: #334155; }
+    .upsell-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; color: var(--navy-dark); font-size: 12px; }
+    .upsell-box.eligible .upsell-head { color: #065f46; }
+    .upsell-actions { display: flex; gap: 8px; margin-top: 2px; }
+    .btn-accept { background: var(--green); color: #fff; border: none; padding: 6px 14px; border-radius: 7px; font-size: 11.8px; font-weight: 700; cursor: pointer; }
+    .btn-decline { background: #ffffff; color: #334155; border: 1.5px solid var(--border-strong); padding: 6px 12px; border-radius: 7px; font-size: 11.8px; font-weight: 600; cursor: pointer; }
+    .upsell-status { font-size: 11.8px; font-weight: 700; color: var(--navy); }
+
+    .composer-wrap {
+      padding: 13px 18px 16px; border-top: 1.5px solid var(--border-card);
+      background: #f8fafc; display: flex; flex-direction: column; gap: 10px;
+    }
+    .quick-prompts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .prompt-chip {
+      border: 1.3px solid #94a3b8; background: #ffffff; color: var(--navy-dark);
+      font-size: 11.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .prompt-chip:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .input-row { display: flex; gap: 9px; }
+    .input-row input {
+      flex: 1; border: 1.8px solid var(--border-strong); background: #ffffff;
+      border-radius: 10px; padding: 10px 14px; font-size: 13px; color: var(--text); outline: none;
+    }
+    .input-row input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 112, 192, 0.18); }
+    .send-btn {
+      background: linear-gradient(135deg, var(--navy), var(--blue)); color: #fff;
+      border: none; border-radius: 10px; padding: 0 22px; font-size: 13px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 3px 10px rgba(11, 59, 102, 0.25);
+    }
+    .send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Right Panel: Workflow Schematic */
+    .graph-body { padding: 15px 16px 16px; display: flex; flex-direction: column; gap: 14px; background: #f8fafc; }
+    .svg-stage {
+      border: 1.6px solid var(--border-strong); border-radius: 12px;
+      background-color: #eef3f9;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 16px 16px; padding: 12px;
+    }
+    .svg-stage svg { width: 100%; height: auto; display: block; }
+    .wf-node rect { transition: all 0.28s ease; }
+    .wf-node.active rect { stroke: #0070c0 !important; stroke-width: 3 !important; filter: drop-shadow(0 0 9px rgba(0, 112, 192, 0.55)); }
+    .wf-node.done rect { fill: #d1fae5 !important; stroke: #047857 !important; stroke-width: 2.5 !important; }
+    .wf-node.done-warn rect { fill: #fee2e2 !important; stroke: #b91c1c !important; stroke-width: 2.5 !important; }
+    .wf-node.done-hub rect { stroke: #34d399 !important; stroke-width: 3 !important; filter: drop-shadow(0 0 10px rgba(5, 150, 105, 0.5)); }
+
+    .wf-edge { stroke: #64748b; stroke-width: 2; fill: none; transition: stroke 0.25s ease, stroke-width 0.25s ease; }
+    .wf-edge.active { stroke: #0070c0; stroke-width: 2.8; stroke-dasharray: 6 4; animation: dashFlow 0.7s linear infinite; }
+    .wf-edge.done { stroke: #047857; stroke-width: 2.6; stroke-dasharray: none; }
+    @keyframes dashFlow { to { stroke-dashoffset: -20; } }
+
+    .trace-card {
+      border: 1.6px solid var(--border-strong); border-radius: 10px;
+      background: #ffffff; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .trace-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--navy-dark); }
+    .trace-pills { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 11px; }
+    .trace-step { padding: 3px 9px; border-radius: 6px; background: var(--green-soft); color: #065f46; border: 1px solid #34d399; font-weight: 700; }
+    .trace-arrow { color: #475569; font-weight: 800; }
+    .trace-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 8px; border-top: 1.5px solid #e2e8f0; font-size: 11px; }
+    .trace-kv span { display: block; color: var(--muted); font-size: 10.5px; font-weight: 600; }
+    .trace-kv strong { color: var(--text); font-size: 11.5px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">BK</div>
+      <div class="brand-text">
+        <h1 id="t-title">Bank AI · Customer Support, Simulator &amp; Upsell Studio</h1>
+        <p id="t-subtitle">FastAPI · LangGraph · ChatOpenAI · Deterministic Math · LGPD PII-Masked LangSmith</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill"><span class="dot" id="llm-dot"></span><span id="llm-mode-badge">...</span></span>
+      <span class="pill" id="t-uuid-pill">Memória Multi-turn (UUID)</span>
+      <span class="pill" id="t-lgpd-pill">LGPD: PII Mascarado</span>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" id="lang-pt">PT-BR</button>
+        <button type="button" class="lang-btn" id="lang-en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- SECTION 1 (LEFT): Chat + Product/Scenario + Care-First Upsell -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="step-badge">1</span>
+          <span id="t-panel1">Atendimento, Simulador Bancário &amp; Upsell</span>
+        </div>
+        <span style="font-size: 11.5px; font-weight: 600; color: var(--muted);" id="thread-display">Sessão: nova</span>
+      </div>
+
+      <div class="customer-bar">
+        <div class="customer-controls">
+          <div class="customer-tabs" id="customer-tabs"></div>
+          <button class="reset-btn" id="reset-btn">Nova Sessão (UUID)</button>
+        </div>
+        <div class="customer-meta" id="customer-meta"></div>
+      </div>
+
+      <div class="scenario-bar">
+        <div class="sc-field">
+          <label id="lbl-product" for="product-select">Produto Demo</label>
+          <select id="product-select">
+            <option value="demo-cdb">CDB Liquidez Diária (12,0% a.a.)</option>
+            <option value="demo-lci">LCI Imobiliário 180d (10,0% a.a.)</option>
+            <option value="demo-lca">LCA Agronegócio 360d (10,5% a.a.)</option>
+          </select>
+        </div>
+        <div class="sc-field">
+          <label id="lbl-amount" for="amount-input">Valor (R$)</label>
+          <input type="number" id="amount-input" value="5000" min="1" max="1000000" step="100" />
+        </div>
+        <div class="sc-field">
+          <label id="lbl-days" for="days-input">Dias</label>
+          <input type="number" id="days-input" value="180" min="1" max="730" />
+        </div>
+        <div class="sc-field">
+          <label id="lbl-tax" for="tax-input">IR Premissa (%)</label>
+          <input type="number" id="tax-input" value="0" min="0" max="30" step="1" />
+        </div>
+        <label class="sc-check">
+          <input type="checkbox" id="liq-input" checked />
+          <span id="lbl-liq">Liquidez diária</span>
+        </label>
+      </div>
+
+      <div class="chat-feed" id="chat-feed"></div>
+
+      <div class="composer-wrap">
+        <div class="quick-prompts" id="quick-prompts"></div>
+        <form class="input-row" id="chat-form">
+          <input type="text" id="message-input" autocomplete="off" required />
+          <button type="submit" class="send-btn" id="send-btn">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- SECTION 2 (RIGHT): Live Graphical Schematic of LangGraph Nodes -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="step-badge">2</span>
+          <span id="t-panel2">Esquemático Ao Vivo dos Nós (LangGraph Workflow)</span>
+        </div>
+        <span style="font-size: 11.5px; font-weight: 600; color: var(--muted);" id="graph-status">Aguardando mensagem</span>
+      </div>
+
+      <div class="graph-body">
+        <div class="svg-stage">
+          <svg viewBox="0 0 660 510" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hubGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#091f36" />
+                <stop offset="100%" stop-color="#145da0" />
+              </linearGradient>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+              </marker>
+              <marker id="arrDone" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857" />
+              </marker>
+            </defs>
+
+            <!-- EDGES -->
+            <path id="edge-start-profile" class="wf-edge" d="M 196 42 L 322 42" marker-end="url(#arr)" />
+            <path id="edge-profile-classify" class="wf-edge" d="M 442 66 L 442 90 L 330 90 L 330 112" marker-end="url(#arr)" />
+
+            <path id="edge-classify-greeting" class="wf-edge" d="M 265 156 L 72 198" marker-end="url(#arr)" />
+            <path id="edge-classify-explain" class="wf-edge" d="M 295 162 L 200 198" marker-end="url(#arr)" />
+            <path id="edge-classify-simulate" class="wf-edge" d="M 330 162 L 330 198" marker-end="url(#arr)" />
+            <path id="edge-classify-offer" class="wf-edge" d="M 365 162 L 460 198" marker-end="url(#arr)" />
+            <path id="edge-classify-support" class="wf-edge" d="M 395 156 L 588 198" marker-end="url(#arr)" />
+
+            <path id="edge-simulate-calculator" class="wf-edge" d="M 330 256 L 330 282" marker-end="url(#arr)" />
+            <path id="edge-offer-cache" class="wf-edge" d="M 460 256 L 460 282" marker-end="url(#arr)" />
+            <path id="edge-support-handoff" class="wf-edge" d="M 588 256 L 588 282" marker-end="url(#arr)" />
+
+            <path id="edge-greeting-llm" class="wf-edge" d="M 72 256 L 72 356 L 234 356" marker-end="url(#arr)" />
+            <path id="edge-explain-llm" class="wf-edge" d="M 200 256 L 200 344 L 234 344" marker-end="url(#arr)" />
+            <path id="edge-calculator-llm" class="wf-edge" d="M 330 326 L 330 338" marker-end="url(#arr)" />
+            <path id="edge-cache-llm" class="wf-edge" d="M 460 326 L 414 348" marker-end="url(#arr)" />
+            <path id="edge-offer-llm" class="wf-edge" d="M 412 256 L 385 338" marker-end="url(#arr)" />
+            <path id="edge-handoff-upsell" class="wf-edge" d="M 588 326 L 588 442 L 444 442" marker-end="url(#arr)" />
+
+            <path id="edge-llm-upsell" class="wf-edge" d="M 330 390 L 330 416" marker-end="url(#arr)" />
+            <path id="edge-llm-end" class="wf-edge" d="M 414 366 L 588 366 L 588 416" marker-end="url(#arr)" />
+            <path id="edge-upsell-end" class="wf-edge" d="M 444 442 L 516 442" marker-end="url(#arr)" />
+
+            <!-- NODES -->
+            <g id="node-start" class="wf-node">
+              <rect x="24" y="16" width="172" height="50" rx="10" fill="#ffffff" stroke="#0b3b66" stroke-width="1.8" />
+              <text x="110" y="37" text-anchor="middle" fill="#091f36" font-size="11.5" font-weight="700">START · FastAPI</text>
+              <text id="svg-start-sub" x="110" y="53" text-anchor="middle" fill="#475569" font-size="9.5">Pydantic + UUID Sessão</text>
+            </g>
+
+            <g id="node-profile" class="wf-node">
+              <rect x="322" y="16" width="240" height="50" rx="10" fill="#ffffff" stroke="#0b3b66" stroke-width="1.8" />
+              <text x="442" y="37" text-anchor="middle" fill="#091f36" font-size="11.5" font-weight="700">Profile &amp; Products</text>
+              <text id="svg-profile-sub" x="442" y="53" text-anchor="middle" fill="#475569" font-size="9.5">CDB/LCI/LCA + Opt-in LGPD</text>
+            </g>
+
+            <g id="node-classify" class="wf-node">
+              <rect x="220" y="114" width="220" height="48" rx="11" fill="url(#hubGrad)" stroke="#091f36" stroke-width="2" />
+              <text x="330" y="135" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">classify (Intent Router)</text>
+              <text id="svg-classify-sub" x="330" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Roteamento Determinístico + LLM</text>
+            </g>
+
+            <g id="node-greeting" class="wf-node">
+              <rect x="14" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#047857" stroke-width="1.8" />
+              <text x="72" y="224" text-anchor="middle" fill="#065f46" font-size="11" font-weight="700">greeting</text>
+              <text id="svg-greet-sub" x="72" y="241" text-anchor="middle" fill="#475569" font-size="9">Oi / Resolução</text>
+            </g>
+
+            <g id="node-explain" class="wf-node">
+              <rect x="142" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#0070c0" stroke-width="1.8" />
+              <text x="200" y="224" text-anchor="middle" fill="#0b3b66" font-size="11" font-weight="700">explain</text>
+              <text id="svg-exp-sub" x="200" y="241" text-anchor="middle" fill="#475569" font-size="9">CDB / LCI / LCA</text>
+            </g>
+
+            <g id="node-simulate" class="wf-node">
+              <rect x="272" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.8" />
+              <text x="330" y="224" text-anchor="middle" fill="#92400e" font-size="11" font-weight="700">simulate</text>
+              <text id="svg-sim-sub" x="330" y="241" text-anchor="middle" fill="#475569" font-size="9">Rendimento</text>
+            </g>
+
+            <g id="node-offer" class="wf-node">
+              <rect x="402" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#6d28d9" stroke-width="1.8" />
+              <text x="460" y="224" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="700">offer</text>
+              <text id="svg-off-sub" x="460" y="241" text-anchor="middle" fill="#475569" font-size="9">Gate LGPD</text>
+            </g>
+
+            <g id="node-support" class="wf-node">
+              <rect x="530" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#b91c1c" stroke-width="1.8" />
+              <text x="588" y="224" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="700">support</text>
+              <text id="svg-sup-sub" x="588" y="241" text-anchor="middle" fill="#475569" font-size="9">Fraude / Humano</text>
+            </g>
+
+            <g id="node-calculator" class="wf-node">
+              <rect x="272" y="284" width="116" height="42" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.6" />
+              <text x="330" y="303" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="700">Python Calc</text>
+              <text x="330" y="317" text-anchor="middle" fill="#78350f" font-size="8.8">expm1 / log1p</text>
+            </g>
+
+            <g id="node-cache" class="wf-node">
+              <rect x="402" y="284" width="116" height="42" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6" />
+              <text x="460" y="303" text-anchor="middle" fill="#5b21b6" font-size="10.5" font-weight="700">Offer Cache</text>
+              <text x="460" y="317" text-anchor="middle" fill="#6d28d9" font-size="8.8">LRU + Opt-in ✓</text>
+            </g>
+
+            <g id="node-handoff" class="wf-node">
+              <rect x="530" y="284" width="116" height="42" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6" />
+              <text x="588" y="303" text-anchor="middle" fill="#991b1b" font-size="10.5" font-weight="700">Human Handoff</text>
+              <text x="588" y="317" text-anchor="middle" fill="#b91c1c" font-size="8.8">No LLM Call</text>
+            </g>
+
+            <g id="node-llm" class="wf-node">
+              <rect x="236" y="340" width="178" height="48" rx="10" fill="#ffffff" stroke="#0b3b66" stroke-width="1.8" />
+              <text x="325" y="361" text-anchor="middle" fill="#091f36" font-size="11.2" font-weight="700">ChatOpenAI / Fallback</text>
+              <text id="svg-llm-sub" x="325" y="376" text-anchor="middle" fill="#475569" font-size="9">LangSmith LGPD Masked</text>
+            </g>
+
+            <g id="node-upsell" class="wf-node">
+              <rect x="216" y="418" width="228" height="48" rx="10" fill="#ffffff" stroke="#047857" stroke-width="1.8" />
+              <text x="330" y="439" text-anchor="middle" fill="#065f46" font-size="11.2" font-weight="700">Care-First Upsell Gate</text>
+              <text id="svg-upsell-sub" x="330" y="454" text-anchor="middle" fill="#475569" font-size="9">Pós-resolução · Opt-in LGPD</text>
+            </g>
+
+            <g id="node-end" class="wf-node">
+              <rect x="518" y="418" width="126" height="48" rx="10" fill="#091f36" stroke="#091f36" stroke-width="1.8" />
+              <text x="581" y="439" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">END · JSON</text>
+              <text x="581" y="454" text-anchor="middle" fill="#cbd5e1" font-size="9">MemorySaver ✓</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="trace-card">
+          <div class="trace-top">
+            <span id="t-trace-title">Rastro de Execução (Último Turno)</span>
+            <span id="trace-latency" style="color: var(--blue);">—</span>
+          </div>
+          <div class="trace-pills" id="trace-pills">
+            <span style="color: var(--muted); font-size: 11.5px;" id="t-trace-empty">Envie uma mensagem para iluminar o grafo ao vivo.</span>
+          </div>
+          <div class="trace-meta">
+            <div class="trace-kv">
+              <span id="t-meta-thread">Thread UUID</span>
+              <strong id="meta-thread">—</strong>
+            </div>
+            <div class="trace-kv">
+              <span id="t-meta-mode">Modo LLM</span>
+              <strong id="meta-mode">—</strong>
+            </div>
+            <div class="trace-kv">
+              <span id="t-meta-lgpd">Observabilidade</span>
+              <strong id="meta-lgpd">LGPD Masked</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const I18N = {
+      "pt-BR": {
+        title: "Bank AI · Estúdio de Atendimento, Simulação & Upsell",
+        subtitle: "FastAPI · LangGraph · ChatOpenAI · Calculadora Python · LangSmith LGPD Mascarado",
+        uuidPill: "Memória Multi-turn (UUID)",
+        lgpdPill: "LGPD: PII Mascarado",
+        panel1: "Atendimento, Simulador Bancário & Upsell",
+        panel2: "Esquemático Ao Vivo dos Nós (LangGraph Workflow)",
+        sessionNew: "Sessão: nova",
+        sessionPrefix: "Sessão: ",
+        resetBtn: "Nova Sessão (UUID)",
+        lblProduct: "Produto Demo",
+        lblAmount: "Valor (R$)",
+        lblDays: "Dias",
+        lblTax: "IR Premissa (%)",
+        lblLiq: "Liquidez diária",
+        placeholder: "Pergunte sobre CDB/LCI/LCA, simule rendimentos, ou diga 'Obrigado, ficou claro!'...",
+        sendBtn: "Enviar",
+        graphWait: "Aguardando mensagem",
+        graphRunning: "Executando grafo...",
+        graphDone: "Rota concluída",
+        traceTitle: "Rastro de Execução (Último Turno)",
+        traceEmpty: "Envie uma mensagem para iluminar o grafo ao vivo.",
+        emptyTitle: "Fluxo «Primeiro Cuidar e Resolver, Depois Upsell»",
+        emptyDesc: "1) Escolha um perfil e cenário acima. 2) Pergunte sobre o produto ou simule o rendimento (o upsell fica em espera). 3) Diga «Obrigado, ficou claro!» para liberar a recomendação sob medida respeitando o opt-in LGPD.",
+        optYes: "Opt-in LGPD: Autorizado ✓",
+        optNo: "Opt-in LGPD: Bloqueado ✗",
+        balance: "Saldo Demo: R$ ",
+        tier: "Perfil: ",
+        acceptBtn: "Simular oferta",
+        declineBtn: "Agora não",
+        acceptedMsg: "✓ Oferta selecionada (simulação demonstrativa).",
+        declinedMsg: "Preferência registrada — sem novas ofertas nesta sessão.",
+        simTotal: "Total estimado",
+        simNoEst: "Sem estimativa de saque",
+        simFiltersOk: "Filtros atendidos ✓",
+        simFiltersFail: "Filtros não atendidos: ",
+        llmOpenAI: "OpenAI LLM Ativo",
+        llmDet: "Modo Determinístico (Fallback)",
+        prompts: [
+          "Olá!",
+          "Quanto rende este cenário?",
+          "Explique este produto",
+          "Obrigado, ficou tudo claro!",
+          "Tem alguma oferta para meu perfil?",
+          "Preciso falar com um atendente humano"
+        ]
+      },
+      "en": {
+        title: "Bank AI · Customer Support, Simulator & Upsell Studio",
+        subtitle: "FastAPI · LangGraph · ChatOpenAI · Deterministic Python Math · LGPD Masked LangSmith",
+        uuidPill: "Multi-turn Memory (UUID)",
+        lgpdPill: "LGPD: PII Masked",
+        panel1: "Support Chat, Bank Simulator & Upsell",
+        panel2: "Live LangGraph Node Schematic",
+        sessionNew: "Session: new",
+        sessionPrefix: "Session: ",
+        resetBtn: "New Session (UUID)",
+        lblProduct: "Demo Product",
+        lblAmount: "Amount (R$)",
+        lblDays: "Days",
+        lblTax: "Tax Assump. (%)",
+        lblLiq: "Daily liquidity",
+        placeholder: "Ask about CDB/LCI/LCA, simulate return, or say 'Thanks, got it!'...",
+        sendBtn: "Send",
+        graphWait: "Waiting for message",
+        graphRunning: "Running graph...",
+        graphDone: "Route completed",
+        traceTitle: "Execution Trace (Last Turn)",
+        traceEmpty: "Send a message to illuminate the live LangGraph workflow.",
+        emptyTitle: "Care-First, Profile-Based Upsell Workflow",
+        emptyDesc: "1) Pick an investor profile and scenario above. 2) Ask to explain or simulate a product (upsell stays paused). 3) Say 'Thanks, got it!' to unlock a tailored offer respecting LGPD marketing_opt_in.",
+        optYes: "LGPD Opt-in: Authorized ✓",
+        optNo: "LGPD Opt-in: Blocked ✗",
+        balance: "Demo Balance: R$ ",
+        tier: "Tier: ",
+        acceptBtn: "Explore offer",
+        declineBtn: "Not now",
+        acceptedMsg: "✓ Demo offer noted (simulation only).",
+        declinedMsg: "Preference noted — no further offers this session.",
+        simTotal: "Estimated total",
+        simNoEst: "No withdrawal estimate",
+        simFiltersOk: "All filters matched ✓",
+        simFiltersFail: "Unmet filters: ",
+        llmOpenAI: "OpenAI LLM Active",
+        llmDet: "Deterministic Mode (Fallback)",
+        prompts: [
+          "Hello!",
+          "How much will this scenario return?",
+          "Explain this product",
+          "Thanks, got it!",
+          "Do you have any offers for my profile?",
+          "I need human support for a fraud alert"
+        ]
+      }
+    };
+
+    let state = {
+      lang: "pt-BR",
+      customers: [],
+      selectedCustomerId: "bank-ana",
+      threadId: null,
+      llmMode: "deterministic",
+      hasMessages: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function applyTranslations() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      $("t-title").textContent = t.title;
+      $("t-subtitle").textContent = t.subtitle;
+      $("t-uuid-pill").textContent = t.uuidPill;
+      $("t-lgpd-pill").textContent = t.lgpdPill;
+      $("t-panel1").textContent = t.panel1;
+      $("t-panel2").textContent = t.panel2;
+      $("reset-btn").textContent = t.resetBtn;
+      $("lbl-product").textContent = t.lblProduct;
+      $("lbl-amount").textContent = t.lblAmount;
+      $("lbl-days").textContent = t.lblDays;
+      $("lbl-tax").textContent = t.lblTax;
+      $("lbl-liq").textContent = t.lblLiq;
+      $("message-input").placeholder = t.placeholder;
+      $("send-btn").textContent = t.sendBtn;
+      $("t-trace-title").textContent = t.traceTitle;
+      $("thread-display").textContent = state.threadId
+        ? t.sessionPrefix + state.threadId.slice(0, 8)
+        : t.sessionNew;
+      $("llm-mode-badge").textContent = state.llmMode === "openai" ? t.llmOpenAI : t.llmDet;
+      $("llm-dot").className = state.llmMode === "openai" ? "dot" : "dot warn";
+      $("lang-pt").classList.toggle("active", state.lang === "pt-BR");
+      $("lang-en").classList.toggle("active", state.lang === "en");
+
+      renderQuickPrompts();
+      renderCustomerBar();
+      if (!state.hasMessages) {
+        renderEmptyState();
+        $("graph-status").textContent = t.graphWait;
+      }
+    }
+
+    function renderQuickPrompts() {
+      const wrap = $("quick-prompts");
+      wrap.innerHTML = "";
+      I18N[state.lang].prompts.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "prompt-chip";
+        btn.textContent = p;
+        btn.onclick = () => {
+          $("message-input").value = p;
+          $("chat-form").requestSubmit();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderCustomerBar() {
+      const tabs = $("customer-tabs");
+      const meta = $("customer-meta");
+      tabs.innerHTML = "";
+      meta.innerHTML = "";
+      const t = I18N[state.lang];
+      state.customers.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cust-btn" + (c.id === state.selectedCustomerId ? " active" : "");
+        btn.textContent = c.name;
+        btn.onclick = () => {
+          state.selectedCustomerId = c.id;
+          state.threadId = null;
+          state.hasMessages = false;
+          resetGraphVisual();
+          renderCustomerBar();
+          renderEmptyState();
+          $("thread-display").textContent = t.sessionNew;
+        };
+        tabs.appendChild(btn);
+      });
+
+      const active = state.customers.find((c) => c.id === state.selectedCustomerId);
+      if (active) {
+        const chips = [
+          { text: t.tier + active.tier, cls: "meta-chip" },
+          { text: t.balance + active.balance_demo, cls: "meta-chip" },
+          { text: active.marketing_opt_in ? t.optYes : t.optNo, cls: active.marketing_opt_in ? "meta-chip opt-yes" : "meta-chip opt-no" }
+        ];
+        chips.forEach((ch) => {
+          const span = document.createElement("span");
+          span.className = ch.cls;
+          span.textContent = ch.text;
+          meta.appendChild(span);
+        });
+      }
+    }
+
+    function renderEmptyState() {
+      const t = I18N[state.lang];
+      $("chat-feed").innerHTML = `
+        <div class="empty-state">
+          <h3>${t.emptyTitle}</h3>
+          <p>${t.emptyDesc}</p>
+        </div>
+      `;
+    }
+
+    function resetGraphVisual() {
+      document.querySelectorAll(".wf-node").forEach((n) => n.classList.remove("active", "done", "done-warn", "done-hub"));
+      document.querySelectorAll(".wf-edge").forEach((e) => {
+        e.classList.remove("active", "done");
+        e.setAttribute("marker-end", "url(#arr)");
+      });
+    }
+
+    const EDGE_MAP = {
+      "start->profile": "edge-start-profile",
+      "profile->classify": "edge-profile-classify",
+      "classify->greeting": "edge-classify-greeting",
+      "classify->explain": "edge-classify-explain",
+      "classify->simulate": "edge-classify-simulate",
+      "classify->offer": "edge-classify-offer",
+      "classify->support": "edge-classify-support",
+      "simulate->calculator": "edge-simulate-calculator",
+      "offer->cache": "edge-offer-cache",
+      "support->handoff": "edge-support-handoff",
+      "greeting->llm": "edge-greeting-llm",
+      "explain->llm": "edge-explain-llm",
+      "calculator->llm": "edge-calculator-llm",
+      "cache->llm": "edge-cache-llm",
+      "offer->llm": "edge-offer-llm",
+      "handoff->upsell": "edge-handoff-upsell",
+      "llm->upsell": "edge-llm-upsell",
+      "llm->end": "edge-llm-end",
+      "upsell->end": "edge-upsell-end"
+    };
+
+    function animateTrace(nodes, isHandoff) {
+      resetGraphVisual();
+      const pills = $("trace-pills");
+      pills.innerHTML = "";
+      nodes.forEach((nodeId, idx) => {
+        setTimeout(() => {
+          const el = $("node-" + nodeId);
+          if (el) {
+            if (nodeId === "classify") el.classList.add("done-hub");
+            else if (isHandoff && (nodeId === "support" || nodeId === "handoff")) el.classList.add("done-warn");
+            else el.classList.add("done");
+          }
+          if (idx > 0) {
+            const edgeId = EDGE_MAP[nodes[idx - 1] + "->" + nodeId];
+            if (edgeId && $(edgeId)) {
+              $(edgeId).classList.add("done");
+              $(edgeId).setAttribute("marker-end", "url(#arrDone)");
+            }
+          }
+          if (idx > 0) {
+            const arrow = document.createElement("span");
+            arrow.className = "trace-arrow";
+            arrow.textContent = "→";
+            pills.appendChild(arrow);
+          }
+          const pill = document.createElement("span");
+          pill.className = "trace-step";
+          pill.textContent = nodeId;
+          pills.appendChild(pill);
+        }, idx * 120);
+      });
+    }
+
+    function appendTurn(userText, data) {
+      const feed = $("chat-feed");
+      if (!state.hasMessages) {
+        feed.innerHTML = "";
+        state.hasMessages = true;
+      }
+      const t = I18N[state.lang];
+      const group = document.createElement("div");
+      group.className = "msg-group";
+
+      const userBubble = document.createElement("div");
+      userBubble.className = "bubble-user";
+      userBubble.textContent = userText;
+      group.appendChild(userBubble);
+
+      const card = document.createElement("div");
+      card.className = "agent-card";
+
+      const routeHeader = document.createElement("div");
+      routeHeader.className = "route-header";
+      routeHeader.innerHTML = `
+        <span class="route-tag route-${data.intent}">${data.intent}</span>
+        <span class="dept-label">${data.intent_label} · ${data.department}</span>
+      `;
+      card.appendChild(routeHeader);
+
+      const replyDiv = document.createElement("div");
+      replyDiv.className = "agent-reply";
+      replyDiv.textContent = data.reply;
+      card.appendChild(replyDiv);
+
+      if (data.simulation) {
+        const sim = data.simulation;
+        const simBox = document.createElement("div");
+        simBox.className = "sim-box";
+        const valStr = sim.estimated_net_total !== null
+          ? `${t.simTotal}: <strong>R$ ${sim.estimated_net_total.toFixed(2)}</strong>`
+          : `<strong>${t.simNoEst}</strong>`;
+        const filterStr = sim.matches_filters
+          ? `<span style="color:#047857;font-weight:700;">${t.simFiltersOk}</span>`
+          : `<span style="color:#b91c1c;font-weight:700;">${t.simFiltersFail}${sim.reasons.join(", ")}</span>`;
+        simBox.innerHTML = `<span>${sim.product_id.toUpperCase()} (${(sim.annual_rate * 100).toFixed(1)}% a.a. · ${sim.days}d) → ${valStr}</span>${filterStr}`;
+        card.appendChild(simBox);
+      }
+
+      if (data.upsell && data.upsell.show) {
+        const u = data.upsell;
+        const box = document.createElement("div");
+        box.className = "upsell-box " + (u.eligible ? "eligible" : "blocked");
+        box.innerHTML = `
+          <div class="upsell-head"><span>${u.title}</span></div>
+          <div>${u.message}</div>
+        `;
+        if (u.eligible) {
+          const actions = document.createElement("div");
+          actions.className = "upsell-actions";
+          const status = document.createElement("div");
+          status.className = "upsell-status";
+
+          const btnYes = document.createElement("button");
+          btnYes.type = "button";
+          btnYes.className = "btn-accept";
+          btnYes.textContent = t.acceptBtn;
+          btnYes.onclick = () => { actions.remove(); status.textContent = t.acceptedMsg; box.appendChild(status); };
+
+          const btnNo = document.createElement("button");
+          btnNo.type = "button";
+          btnNo.className = "btn-decline";
+          btnNo.textContent = t.declineBtn;
+          btnNo.onclick = () => { actions.remove(); status.textContent = t.declinedMsg; box.appendChild(status); };
+
+          actions.appendChild(btnYes);
+          actions.appendChild(btnNo);
+          box.appendChild(actions);
+        }
+        card.appendChild(box);
+      }
+
+      group.appendChild(card);
+      feed.appendChild(group);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    $("chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = $("message-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const t = I18N[state.lang];
+      $("send-btn").disabled = true;
+      $("graph-status").textContent = t.graphRunning;
+
+      const payload = {
+        message: text,
+        language: state.lang,
+        product_id: $("product-select").value,
+        customer_id: state.selectedCustomerId,
+        thread_id: state.threadId,
+        scenario: {
+          amount: Math.max(1, Number($("amount-input").value) || 5000),
+          days: Math.max(1, Math.min(730, Number($("days-input").value) || 180)),
+          assumed_tax_rate: Math.max(0, Math.min(0.30, (Number($("tax-input").value) || 0) / 100)),
+          needs_daily_liquidity: $("liq-input").checked
+        }
+      };
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+
+        state.threadId = data.thread_id;
+        state.llmMode = data.llm_mode;
+        $("thread-display").textContent = t.sessionPrefix + data.thread_id.slice(0, 8);
+        $("meta-thread").textContent = data.thread_id;
+        $("meta-mode").textContent = data.mode + " (" + data.llm_mode + ")";
+        $("trace-latency").textContent = data.latency_ms + " ms";
+        $("graph-status").textContent = t.graphDone;
+
+        appendTurn(text, data);
+        animateTrace(data.trace_nodes, data.handoff);
+        input.value = "";
+      } catch (err) {
+        alert("Error: " + err.message);
+        $("graph-status").textContent = t.graphWait;
+      } finally {
+        $("send-btn").disabled = false;
+        input.focus();
+      }
+    });
+
+    $("reset-btn").onclick = () => {
+      state.threadId = null;
+      state.hasMessages = false;
+      resetGraphVisual();
+      renderEmptyState();
+      $("thread-display").textContent = I18N[state.lang].sessionNew;
+      $("meta-thread").textContent = "—";
+      $("trace-latency").textContent = "—";
+      $("trace-pills").innerHTML = `<span style="color: var(--muted); font-size: 11.5px;">${I18N[state.lang].traceEmpty}</span>`;
+      $("graph-status").textContent = I18N[state.lang].graphWait;
+    };
+
+    $("lang-pt").onclick = () => { state.lang = "pt-BR"; applyTranslations(); };
+    $("lang-en").onclick = () => { state.lang = "en"; applyTranslations(); };
+
+    async function init() {
+      try {
+        const res = await fetch("/api/customers");
+        const data = await res.json();
+        state.customers = data.customers || [];
+        state.llmMode = data.llm_mode || "deterministic";
+      } catch (_) {}
+      applyTranslations();
+    }
+    init();
+  </script>
+</body>
+</html>

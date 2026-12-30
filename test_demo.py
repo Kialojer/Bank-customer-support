@@ -1,16 +1,19 @@
-
 import os
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from pydantic import ValidationError
 from graph import DemoMessage, respond
-from llm import explain_with_openai
+import llm
 from main import demo_webhook
 from products import PRODUCTS, Scenario, simulate
+
+
 class BankDemoTests(unittest.TestCase):
     def test_cdb_full_year(self):
-        result = simulate(PRODUCTS["demo-cdb"],
-                          Scenario(amount=1000, days=365, assumed_tax_rate=0.20))
+        result = simulate(
+            PRODUCTS["demo-cdb"],
+            Scenario(amount=1000, days=365, assumed_tax_rate=0.20),
+        )
         self.assertEqual(result.estimated_net_total, 1096.0)
 
     def test_locked_offer_has_no_withdrawal_estimate(self):
@@ -21,8 +24,10 @@ class BankDemoTests(unittest.TestCase):
     def test_maturity_boundaries(self):
         for days, allowed in [(179, False), (180, True), (181, False)]:
             with self.subTest(days=days):
-                result = simulate(PRODUCTS["demo-lci"],
-                    Scenario(days=days, needs_daily_liquidity=False))
+                result = simulate(
+                    PRODUCTS["demo-lci"],
+                    Scenario(days=days, needs_daily_liquidity=False),
+                )
                 self.assertEqual(result.matches_filters, allowed)
 
     def test_liquidity_filter_is_independent_of_calculation(self):
@@ -37,7 +42,8 @@ class BankDemoTests(unittest.TestCase):
 
     def test_invalid_requests(self):
         for data in [
-            {"message": " "}, {"message": "Hi", "language": "fa"},
+            {"message": " "},
+            {"message": "Hi", "language": "fa"},
             {"message": "Hi", "product_id": "real-bank"},
         ]:
             with self.subTest(data=data), self.assertRaises(ValidationError):
@@ -45,8 +51,12 @@ class BankDemoTests(unittest.TestCase):
 
     def test_bilingual_routes(self):
         for language, message, intent in [
-            ("pt-BR", "Ola", "greeting"), ("en", "Hello", "greeting"),("pt-BR", "Quanto rende?", "simulate"), ("en", "How much will it return?", "simulate"),
-            ("pt-BR", "Explique esta oferta", "explain"), ("en", "Explain this offer", "explain"),
+            ("pt-BR", "Ola", "greeting"),
+            ("en", "Hello", "greeting"),
+            ("pt-BR", "Quanto rende?", "simulate"),
+            ("en", "How much will it return?", "simulate"),
+            ("pt-BR", "Explique este produto", "explain"),
+            ("en", "Explain this product", "explain"),
         ]:
             with self.subTest(message=message):
                 result = respond(DemoMessage(message=message, language=language))
@@ -56,8 +66,10 @@ class BankDemoTests(unittest.TestCase):
 
     def test_support_has_priority_and_never_calls_provider(self):
         with patch("llm.explain_with_openai") as provider:
-            result = respond(DemoMessage(message="Human support, calculate return", language="en"),
-                             use_llm=True)
+            result = respond(
+                DemoMessage(message="Human support, calculate return", language="en"),
+                use_llm=True,
+            )
         self.assertEqual(result["intent"], "support")
         self.assertTrue(result["handoff"])
         self.assertIn("No transfer was made", result["reply"])
@@ -85,25 +97,31 @@ class BankDemoTests(unittest.TestCase):
         self.assertEqual(provider.call_args.args[3]["product"]["id"], "demo-cdb")
 
     def test_missing_key_fallback(self):
-        with patch.dict(os.environ, {"OPENAI_API_KEY": ""}), patch("llm.OpenAI") as provider:
-            answer, mode = explain_with_openai("English", "Explain", [], {}, "Local answer")
+        with patch.dict(os.environ, {"OPENAI_API_KEY": ""}), patch.object(llm, "ChatOpenAI") as provider:
+            answer, mode = llm.explain_with_openai("English", "Explain", [], {}, "Local answer")
         self.assertEqual((answer, mode), ("Local answer", "fallback"))
         provider.assert_not_called()
 
     def test_provider_failure_fallback(self):
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-only"}), patch("llm.OpenAI") as provider:
-            provider.return_value.__enter__.return_value.responses.create.side_effect = RuntimeError("private")
-            answer, mode = explain_with_openai("English", "Explain", [], {}, "Local answer")
+        failing = MagicMock()
+        failing.invoke.side_effect = RuntimeError("private")
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-only"}), patch.object(
+            llm, "ChatOpenAI", return_value=failing
+        ):
+            answer, mode = llm.explain_with_openai("English", "Explain", [], {}, "Local answer")
         self.assertEqual((answer, mode), ("Local answer", "fallback"))
 
     def test_provider_request_disables_storage(self):
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-only"}), patch("llm.OpenAI") as provider:
-            create = provider.return_value.__enter__.return_value.responses.create
-            create.return_value.output_text = "A short explanation."
-            answer, mode = explain_with_openai("English", "Explain", [], {}, "Local")
+        mock_chat = MagicMock()
+        mock_chat.invoke.return_value = MagicMock(content="A short explanation.")
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-only", "OPENAI_BASE_URL": ""}), patch.object(
+            llm, "ChatOpenAI", return_value=mock_chat
+        ) as chat_cls:
+            answer, mode = llm.explain_with_openai("English", "Explain", [], {}, "Local")
         self.assertEqual(mode, "openai")
         self.assertEqual(answer, "A short explanation.")
-        self.assertIs(create.call_args.kwargs["store"], False)
+        self.assertIs(chat_cls.call_args.kwargs["store"], False)
+
 
 if __name__ == "__main__":
     unittest.main()
