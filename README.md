@@ -33,11 +33,11 @@ a contas reais, execução de transações ou recomendação financeira personal
     com detecção de setor e cartão de **Upsell «Primeiro Cuidar, Depois Ofertar»**.
   - **Direita**: esquemático SVG animado ao vivo dos nós do LangGraph + trilha de
     execução (`trace_nodes`), latência e metadados da sessão.
-- **Observabilidade de Produção & LGPD no LangSmith**:
-  - Mascaramento automático de PII (`create_anonymizer`) para `<CPF>`, `<EMAIL>` e `<PHONE>`.
-  - Tags (`bank-support`, `env:prod|dev`, `lang:pt|en`, `lgpd:masked`) e Metadata
-    (`customer_tier`, `opt_in_marketing`, `prompt_version`, `router_mode`, `product_id`).
-  - `wait_for_all_tracers()` + `flush()` síncrono para ambientes Vercel Serverless.
+- **Observabilidade de Produção & LGPD (LangSmith + Langfuse)**:
+  - Mascaramento automático de PII (`create_anonymizer` + `mask` no Langfuse) para `<CPF>`, `<EMAIL>` e `<PHONE>`.
+  - Rastreamento simultâneo no **LangSmith** e no **Langfuse** (Cloud ou Self-Hosted via `LANGFUSE_BASE_URL` / `LANGFUSE_HOST`) com agrupamento por `langfuse_session_id` (UUID).
+  - Tags (`bank-support`, `env:prod|dev`, `lang:pt|en`, `lgpd:masked`) e Metadata (`customer_tier`, `opt_in_marketing`, `prompt_version`, `router_mode`, `product_id`).
+  - `wait_for_all_tracers()` + `flush()` síncrono em ambos os clientes para Vercel Serverless.
   - Endpoint diagnóstico seguro `GET /api/observability` (sem expor segredos).
 
 ## Estrutura do Projeto

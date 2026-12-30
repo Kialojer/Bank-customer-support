@@ -19,6 +19,13 @@ from langsmith import Client
 from langsmith.anonymizer import create_anonymizer
 from pydantic import BaseModel, ConfigDict, Field
 
+try:
+    from langfuse import Langfuse
+    from langfuse.langchain import CallbackHandler as LangfuseCallbackHandler
+except ImportError:  # pragma: no cover - optional runtime fallback
+    Langfuse = None  # type: ignore[assignment]
+    LangfuseCallbackHandler = None  # type: ignore[assignment]
+
 from products import (
     PRODUCTS,
     InvestorProfile,
@@ -50,6 +57,46 @@ pii_anonymizer = create_anonymizer(
 
 _LS_CLIENT: Client | None = None
 _LS_API_KEY_CACHED: str | None = None
+_LF_CLIENT: object | None = None
+_LF_KEYS_CACHED: tuple[str, str, str] | None = None
+
+
+def mask_pii_for_langfuse(*, data, **kwargs):
+    """Apply LGPD PII masking (<CPF>, <EMAIL>, <PHONE>) to Langfuse trace payloads."""
+    return pii_anonymizer(data)
+
+
+def _get_secure_langfuse_handler():
+    """Return a PII-masked (LangfuseCallbackHandler, LangfuseClient) when keys are configured."""
+    global _LF_CLIENT, _LF_KEYS_CACHED
+    if Langfuse is None or LangfuseCallbackHandler is None:
+        return None
+    public_key = os.environ.get("LANGFUSE_PUBLIC_KEY", "").strip()
+    secret_key = os.environ.get("LANGFUSE_SECRET_KEY", "").strip()
+    if not public_key or not secret_key:
+        return None
+    base_url = (
+        os.environ.get("LANGFUSE_BASE_URL", "").strip()
+        or os.environ.get("LANGFUSE_HOST", "").strip()
+        or "https://cloud.langfuse.com"
+    )
+    key_tuple = (public_key, secret_key, base_url)
+    if _LF_CLIENT is None or _LF_KEYS_CACHED != key_tuple:
+        env_name = (
+            "prod"
+            if os.environ.get("VERCEL_ENV") == "production"
+            else (os.environ.get("APP_ENV") or "dev")
+        )
+        _LF_CLIENT = Langfuse(
+            public_key=public_key,
+            secret_key=secret_key,
+            base_url=base_url,
+            environment=env_name,
+            mask=mask_pii_for_langfuse,
+        )
+        _LF_KEYS_CACHED = key_tuple
+    handler = LangfuseCallbackHandler(public_key=public_key)
+    return handler, _LF_CLIENT
 
 
 def _get_secure_tracer() -> tuple[LangChainTracer, Client] | None:
@@ -516,27 +563,39 @@ def respond(
         else (os.environ.get("APP_ENV") or "dev")
     )
     lang_short = "pt" if payload.language == "pt-BR" else "en"
+    tags = [
+        "bank-support",
+        f"env:{env_name}",
+        f"lang:{lang_short}",
+        "lgpd:masked",
+    ]
     config: dict = {
         "configurable": {"thread_id": tid},
-        "tags": [
-            "bank-support",
-            f"env:{env_name}",
-            f"lang:{lang_short}",
-            "lgpd:masked",
-        ],
+        "tags": tags,
         "metadata": {
             "customer_tier": profile["tier"],
             "opt_in_marketing": profile.get("marketing_opt_in") is True,
             "prompt_version": PROMPT_VERSION,
             "router_mode": "hybrid-deterministic",
             "product_id": payload.product_id,
+            "langfuse_session_id": tid,
+            "langfuse_user_id": profile["id"],
+            "langfuse_tags": tags,
         },
     }
+    callbacks: list = []
     tracer_pair = _get_secure_tracer()
     ls_client = None
     if tracer_pair is not None:
         secure_tracer, ls_client = tracer_pair
-        config["callbacks"] = [secure_tracer]
+        callbacks.append(secure_tracer)
+    langfuse_pair = _get_secure_langfuse_handler()
+    lf_client = None
+    if langfuse_pair is not None:
+        lf_handler, lf_client = langfuse_pair
+        callbacks.append(lf_handler)
+    if callbacks:
+        config["callbacks"] = callbacks
     try:
         return graph.invoke(
             {
@@ -559,6 +618,8 @@ def respond(
         if ls_client is not None:
             wait_for_all_tracers()
             ls_client.flush()
+        if lf_client is not None:
+            lf_client.flush()
 
 
 if __name__ == "__main__":

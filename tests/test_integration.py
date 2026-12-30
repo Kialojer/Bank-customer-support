@@ -58,7 +58,13 @@ class GraphRoutingAndMemoryTests(unittest.TestCase):
         graph.cached_offer.cache_clear()
         self._env = patch.dict(
             os.environ,
-            {"OPENAI_API_KEY": "", "USE_OPENAI": "false", "LANGSMITH_API_KEY": ""},
+            {
+                "OPENAI_API_KEY": "",
+                "USE_OPENAI": "false",
+                "LANGSMITH_API_KEY": "",
+                "LANGFUSE_PUBLIC_KEY": "",
+                "LANGFUSE_SECRET_KEY": "",
+            },
         )
         self._env.start()
         self.addCleanup(self._env.stop)
@@ -190,7 +196,13 @@ class CareFirstUpsellAndLGPDTests(unittest.TestCase):
         self.client = TestClient(main.app)
         self._env = patch.dict(
             os.environ,
-            {"OPENAI_API_KEY": "", "USE_OPENAI": "false", "LANGSMITH_API_KEY": ""},
+            {
+                "OPENAI_API_KEY": "",
+                "USE_OPENAI": "false",
+                "LANGSMITH_API_KEY": "",
+                "LANGFUSE_PUBLIC_KEY": "",
+                "LANGFUSE_SECRET_KEY": "",
+            },
         )
         self._env.start()
         self.addCleanup(self._env.stop)
@@ -281,7 +293,13 @@ class LangSmithObservabilityAndUITests(unittest.TestCase):
         self.client = TestClient(main.app)
         self._env = patch.dict(
             os.environ,
-            {"OPENAI_API_KEY": "", "USE_OPENAI": "false", "LANGSMITH_API_KEY": ""},
+            {
+                "OPENAI_API_KEY": "",
+                "USE_OPENAI": "false",
+                "LANGSMITH_API_KEY": "",
+                "LANGFUSE_PUBLIC_KEY": "",
+                "LANGFUSE_SECRET_KEY": "",
+            },
         )
         self._env.start()
         self.addCleanup(self._env.stop)
@@ -324,6 +342,8 @@ class LangSmithObservabilityAndUITests(unittest.TestCase):
         self.assertFalse(data["openai_configured"])
         self.assertFalse(data["langsmith_configured"])
         self.assertEqual(data["langsmith_status"], "not_configured")
+        self.assertFalse(data["langfuse_configured"])
+        self.assertEqual(data["langfuse_status"], "not_configured")
         self.assertTrue(data["lgpd_pii_masking"])
         self.assertEqual(data["masked_entities"], ["<CPF>", "<EMAIL>", "<PHONE>"])
 
@@ -349,6 +369,28 @@ class LangSmithObservabilityAndUITests(unittest.TestCase):
 
         bad = self.client.post("/webhook/demo", json={"message": "   "})
         self.assertEqual(bad.status_code, 422)
+
+    def test_26_langfuse_handler_attached_with_session_and_flush(self):
+        fake_lf_handler = MagicMock()
+        fake_lf_client = MagicMock()
+        with patch.object(
+            graph, "_get_secure_langfuse_handler", return_value=(fake_lf_handler, fake_lf_client)
+        ), patch.object(graph.graph, "invoke", wraps=graph.graph.invoke) as invoke_spy:
+            res = graph.respond(graph.DemoMessage(message="Quanto rende?", language="pt-BR"))
+        config = invoke_spy.call_args.kwargs["config"]
+        self.assertIn(fake_lf_handler, config["callbacks"])
+        self.assertEqual(config["metadata"]["langfuse_session_id"], res["thread_id"])
+        self.assertIn("lgpd:masked", config["metadata"]["langfuse_tags"])
+        fake_lf_client.flush.assert_called_once()
+
+    def test_27_langfuse_mask_function_strips_pii(self):
+        masked = graph.mask_pii_for_langfuse(
+            data={"input": "CPF 123.456.789-00, email user@bank.com, tel (11) 99999-8888"}
+        )
+        self.assertIn("<CPF>", masked["input"])
+        self.assertIn("<EMAIL>", masked["input"])
+        self.assertIn("<PHONE>", masked["input"])
+        self.assertNotIn("123.456.789-00", masked["input"])
 
 
 if __name__ == "__main__":

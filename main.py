@@ -14,6 +14,7 @@ from graph import (
     CATALOGUE_VERSION,
     DEFAULT_LANGSMITH_PROJECT,
     DemoMessage,
+    _get_secure_langfuse_handler,
     _get_secure_tracer,
     get_localized_offer,
     get_usage_note,
@@ -142,6 +143,24 @@ def observability_status() -> dict:
                 ls_status = "connected"
             except Exception as exc:
                 ls_status = f"error: {type(exc).__name__}: {str(exc)[:180]}"
+    lf_key_present = bool(
+        os.environ.get("LANGFUSE_PUBLIC_KEY", "").strip()
+        and os.environ.get("LANGFUSE_SECRET_KEY", "").strip()
+    )
+    lf_base_url = (
+        os.environ.get("LANGFUSE_BASE_URL", "").strip()
+        or os.environ.get("LANGFUSE_HOST", "").strip()
+        or "https://cloud.langfuse.com"
+    )
+    lf_status = "not_configured"
+    if lf_key_present:
+        lf_pair = _get_secure_langfuse_handler()
+        if lf_pair is not None:
+            _, lf_client = lf_pair
+            try:
+                lf_status = "connected" if lf_client.auth_check() else "auth_failed"
+            except Exception as exc:
+                lf_status = f"error: {type(exc).__name__}: {str(exc)[:180]}"
     return {
         "openai_configured": openai_ok,
         "langsmith_configured": ls_key_present,
@@ -149,6 +168,9 @@ def observability_status() -> dict:
         "langsmith_endpoint": ls_endpoint,
         "langsmith_status": ls_status,
         "langsmith_projects_sample": ls_projects_found,
+        "langfuse_configured": lf_key_present,
+        "langfuse_base_url": lf_base_url,
+        "langfuse_status": lf_status,
         "lgpd_pii_masking": True,
         "masked_entities": ["<CPF>", "<EMAIL>", "<PHONE>"],
     }
