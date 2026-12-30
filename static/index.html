@@ -3,26 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bank AI · Interactive Support, Simulator &amp; LangGraph Studio</title>
+  <title>Bradesco-Inspired Bank AI · Atendimento, Simulador &amp; LangGraph</title>
   <style>
     :root {
-      --navy-dark: #091f36;
-      --navy: #0b3b66;
-      --blue: #0070c0;
-      --blue-soft: #e0f0ff;
-      --bg-canvas: #dce4ef;
-      --chat-well: #e9eff7;
+      /* Bradesco-inspired Banking Palette */
+      --crimson-deep: #7a001b;
+      --crimson: #cc092f;
+      --crimson-bright: #e1173f;
+      --crimson-soft: #fde8ec;
+      --crimson-border: #f4b6c2;
+      --prime-gold: #b88a2e;
+      --prime-gold-soft: #fdf6e7;
+
+      --bg-canvas: #f3eff1;
+      --chat-well: #f8f5f6;
       --surface: #ffffff;
-      --border-strong: #94a3b8;
-      --border-card: #b8c7d9;
-      --border-soft: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
+      --surface-tint: #fbf9fa;
+      --border-strong: #c9b9be;
+      --border-card: #dfd4d7;
+      --border-soft: #ece4e6;
+
+      --text: #1c1216;
+      --muted: #5c4b51;
       --green: #047857;
       --green-soft: #d1fae5;
       --amber: #b45309;
       --amber-soft: #fef3c7;
-      --red: #b91c1c;
+      --red: #991b1b;
       --red-soft: #fee2e2;
       --purple: #6d28d9;
       --purple-soft: #ede9fe;
@@ -39,10 +46,11 @@
       flex-direction: column;
     }
 
+    /* Signature Bradesco Crimson-Burgundy Header */
     .topbar {
-      background: linear-gradient(90deg, var(--navy-dark), var(--navy));
-      border-bottom: 2px solid #1e4d7b;
-      padding: 13px 24px;
+      background: linear-gradient(105deg, var(--crimson-deep) 0%, var(--crimson) 56%, var(--crimson-bright) 100%);
+      border-bottom: 3px solid #590014;
+      padding: 14px 26px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -50,84 +58,91 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 4px 16px rgba(9, 31, 54, 0.22);
+      box-shadow: 0 6px 20px rgba(122, 0, 27, 0.28);
       flex-wrap: wrap;
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
 
     .brand-mark {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, #0088e8, #38bdf8);
-      color: #072038; display: grid; place-items: center;
-      font-weight: 800; font-size: 16px;
-      box-shadow: 0 3px 10px rgba(0, 136, 232, 0.35);
+      width: 42px; height: 42px; border-radius: 12px;
+      background: #ffffff;
+      color: var(--crimson);
+      display: grid; place-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
     }
 
-    .brand-text h1 { font-size: 16.5px; font-weight: 700; color: #ffffff; line-height: 1.2; }
-    .brand-text p { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .brand-text h1 {
+      font-size: 17px; font-weight: 800; color: #ffffff;
+      letter-spacing: -0.2px; line-height: 1.2;
+    }
+    .brand-text p { font-size: 12px; color: #ffe4ea; margin-top: 2px; font-weight: 500; }
 
-    .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .top-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 
     .pill {
-      font-size: 11.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12); color: #f1f5f9;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 11.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14); color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.30);
       display: inline-flex; align-items: center; gap: 6px;
+      backdrop-filter: blur(4px);
     }
 
-    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
-    .pill .dot.warn { background: #fbbf24; }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+    .pill .dot.warn { background: #fde047; box-shadow: 0 0 6px #fde047; }
 
     .lang-switch {
-      display: inline-flex; background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 9px; padding: 2px;
+      display: inline-flex; background: rgba(70, 0, 16, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 9px; padding: 2px;
     }
 
     .lang-btn {
-      border: none; background: transparent; color: #cbd5e1;
+      border: none; background: transparent; color: #ffd6de;
       font-size: 11.5px; font-weight: 700; padding: 5px 11px;
       border-radius: 7px; cursor: pointer; transition: all 0.15s ease;
     }
 
     .lang-btn.active {
-      background: #ffffff; color: var(--navy-dark);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      background: #ffffff; color: var(--crimson-deep);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
     }
 
+    /* Two-column Banking Workspace */
     .workspace {
       flex: 1; max-width: 1480px; width: 100%; margin: 0 auto;
       padding: 20px 22px 26px; display: grid;
-      grid-template-columns: 1.08fr 1fr; gap: 20px; align-items: start;
+      grid-template-columns: 1.08fr 1fr; gap: 22px; align-items: start;
     }
 
     @media (max-width: 1060px) { .workspace { grid-template-columns: 1fr; } }
 
     .panel {
-      background: var(--surface); border: 1.8px solid var(--border-strong);
-      border-radius: 16px; box-shadow: 0 8px 26px rgba(15, 23, 42, 0.10);
+      background: var(--surface); border: 1.5px solid var(--border-strong);
+      border-radius: 18px; box-shadow: 0 10px 28px rgba(45, 10, 20, 0.08);
       overflow: hidden; display: flex; flex-direction: column;
     }
 
     .panel-header {
       padding: 13px 18px; border-bottom: 1.5px solid var(--border-card);
       display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; background: #f1f5f9;
+      gap: 12px; background: linear-gradient(90deg, #fff5f7, #ffffff);
     }
 
     .panel-title {
-      font-size: 14px; font-weight: 700; color: var(--navy-dark);
+      font-size: 14px; font-weight: 800; color: var(--crimson-deep);
       display: flex; align-items: center; gap: 9px;
     }
 
     .step-badge {
-      background: var(--navy); color: #fff; font-size: 11.5px;
-      font-weight: 700; padding: 2px 9px; border-radius: 6px;
+      background: var(--crimson); color: #fff; font-size: 11.5px;
+      font-weight: 800; padding: 2px 9px; border-radius: 999px;
     }
 
+    /* Banking Account / Profile Card Strip */
     .customer-bar {
-      padding: 12px 18px; border-bottom: 1.5px solid var(--border-card);
-      background: #ffffff; display: flex; flex-direction: column; gap: 9px;
+      padding: 13px 18px; border-bottom: 1.5px solid var(--border-card);
+      background: #ffffff; display: flex; flex-direction: column; gap: 10px;
     }
 
     .customer-controls {
@@ -138,180 +153,211 @@
     .customer-tabs { display: flex; gap: 7px; flex-wrap: wrap; }
 
     .cust-btn {
-      border: 1.5px solid var(--border-strong); background: #f1f5f9; color: var(--text);
-      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      border: 1.5px solid var(--border-strong); background: var(--surface-tint); color: var(--text);
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
       cursor: pointer; transition: all 0.15s ease;
     }
 
-    .cust-btn:hover { border-color: var(--blue); background: var(--blue-soft); color: var(--navy-dark); }
+    .cust-btn:hover { border-color: var(--crimson); background: var(--crimson-soft); color: var(--crimson-deep); }
     .cust-btn.active {
-      background: var(--navy); color: #fff; border-color: var(--navy-dark);
-      box-shadow: 0 2px 6px rgba(11, 59, 102, 0.28);
+      background: linear-gradient(135deg, var(--crimson-deep), var(--crimson));
+      color: #fff; border-color: var(--crimson-deep);
+      box-shadow: 0 3px 9px rgba(204, 9, 47, 0.28);
     }
 
     .reset-btn {
-      border: 1.5px solid var(--border-strong); background: #ffffff; color: var(--navy);
-      padding: 6px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      border: 1.5px solid var(--crimson-border); background: var(--crimson-soft); color: var(--crimson-deep);
+      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .reset-btn:hover { background: #f1f5f9; border-color: var(--navy); }
+    .reset-btn:hover { background: var(--crimson); color: #ffffff; border-color: var(--crimson); }
 
-    .customer-meta { display: flex; gap: 7px; flex-wrap: wrap; font-size: 11.5px; }
+    .customer-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11.5px; }
 
     .meta-chip {
-      padding: 4px 10px; border-radius: 7px; background: #edf2f7;
-      color: #1e293b; border: 1px solid #cbd5e1; font-weight: 500;
+      padding: 4px 11px; border-radius: 8px; background: #f8f4f5;
+      color: #2d1f24; border: 1px solid var(--border-card); font-weight: 600;
     }
-    .meta-chip.opt-yes { background: var(--green-soft); color: #065f46; border: 1.5px solid #34d399; font-weight: 700; }
-    .meta-chip.opt-no { background: var(--red-soft); color: #991b1b; border: 1.5px solid #f87171; font-weight: 700; }
+    .meta-chip.tier-prime {
+      background: var(--prime-gold-soft); color: #7c5812;
+      border: 1.4px solid #e2c170; font-weight: 700;
+    }
+    .meta-chip.opt-yes { background: var(--green-soft); color: #065f46; border: 1.4px solid #34d399; font-weight: 700; }
+    .meta-chip.opt-no { background: var(--red-soft); color: #991b1b; border: 1.4px solid #f87171; font-weight: 700; }
 
-    /* Scenario controls bar */
+    /* Scenario Controls Bar */
     .scenario-bar {
-      padding: 10px 18px; border-bottom: 1.5px solid var(--border-card);
-      background: #f8fafc; display: grid;
-      grid-template-columns: 1.4fr 0.9fr 0.7fr 0.8fr auto;
-      gap: 8px; align-items: end;
+      padding: 11px 18px; border-bottom: 1.5px solid var(--border-card);
+      background: #faf6f7; display: grid;
+      grid-template-columns: 1.45fr 0.9fr 0.68fr 0.82fr auto;
+      gap: 9px; align-items: end;
     }
 
-    @media (max-width: 700px) { .scenario-bar { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 720px) { .scenario-bar { grid-template-columns: 1fr 1fr; } }
 
-    .sc-field { display: flex; flex-direction: column; gap: 3px; }
-    .sc-field label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .sc-field { display: flex; flex-direction: column; gap: 4px; }
+    .sc-field label {
+      font-size: 10.5px; font-weight: 700; color: var(--crimson-deep);
+      text-transform: uppercase; letter-spacing: 0.35px;
+    }
     .sc-field select, .sc-field input[type="number"] {
       border: 1.5px solid var(--border-strong); background: #fff; color: var(--text);
-      border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 600; outline: none;
+      border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 600; outline: none;
     }
-    .sc-field select:focus, .sc-field input:focus { border-color: var(--blue); }
+    .sc-field select:focus, .sc-field input:focus {
+      border-color: var(--crimson); box-shadow: 0 0 0 3px rgba(204, 9, 47, 0.12);
+    }
 
     .sc-check {
-      display: flex; align-items: center; gap: 5px; font-size: 11.5px;
-      font-weight: 700; color: var(--navy-dark); padding-bottom: 6px; cursor: pointer;
+      display: flex; align-items: center; gap: 6px; font-size: 11.5px;
+      font-weight: 700; color: var(--crimson-deep); padding-bottom: 6px; cursor: pointer;
     }
+    .sc-check input { accent-color: var(--crimson); width: 14px; height: 14px; }
 
+    /* Chat Feed */
     .chat-feed {
-      padding: 18px; min-height: 330px; max-height: 440px; overflow-y: auto;
+      padding: 18px; min-height: 335px; max-height: 445px; overflow-y: auto;
       display: flex; flex-direction: column; gap: 15px;
       background: var(--chat-well);
-      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06);
+      box-shadow: inset 0 2px 8px rgba(80, 10, 28, 0.05);
     }
 
     .empty-state {
-      margin: auto; text-align: center; max-width: 460px; padding: 22px 18px;
-      background: #ffffff; border: 1.5px dashed var(--border-strong);
-      border-radius: 14px; color: var(--muted);
+      margin: auto; text-align: center; max-width: 470px; padding: 24px 20px;
+      background: #ffffff; border: 1.5px dashed var(--crimson-border);
+      border-radius: 16px; color: var(--muted);
+      box-shadow: 0 4px 14px rgba(122, 0, 27, 0.05);
     }
-    .empty-state h3 { color: var(--navy-dark); font-size: 15px; margin-bottom: 6px; }
-    .empty-state p { font-size: 12.5px; line-height: 1.55; }
+    .empty-state h3 { color: var(--crimson-deep); font-size: 15px; margin-bottom: 7px; font-weight: 800; }
+    .empty-state p { font-size: 12.5px; line-height: 1.58; }
 
     .msg-group { display: flex; flex-direction: column; gap: 9px; animation: fadeUp 0.22s ease; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     .bubble-user {
-      align-self: flex-end; background: var(--navy); color: #fff;
-      padding: 10px 15px; border-radius: 14px 14px 4px 14px; max-width: 82%;
-      font-size: 13px; line-height: 1.45; border: 1px solid var(--navy-dark);
-      box-shadow: 0 3px 10px rgba(11, 59, 102, 0.22);
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--crimson-deep), var(--crimson));
+      color: #fff; padding: 10px 16px; border-radius: 16px 16px 4px 16px; max-width: 82%;
+      font-size: 13px; line-height: 1.48;
+      box-shadow: 0 4px 12px rgba(204, 9, 47, 0.24);
     }
 
     .agent-card {
       align-self: flex-start; background: #ffffff;
-      border: 1.6px solid var(--border-strong);
-      border-radius: 4px 14px 14px 14px; padding: 13px 15px; max-width: 95%;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      border: 1.5px solid var(--border-card);
+      border-left: 4px solid var(--crimson);
+      border-radius: 6px 15px 15px 15px; padding: 13px 16px; max-width: 95%;
+      box-shadow: 0 4px 14px rgba(28, 18, 22, 0.06);
       display: flex; flex-direction: column; gap: 10px;
     }
 
     .route-header {
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-      padding-bottom: 6px; border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 7px; border-bottom: 1px solid var(--border-soft);
     }
 
     .route-tag {
-      font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 6px;
-      text-transform: uppercase; letter-spacing: 0.35px;
+      font-size: 10.8px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.4px;
     }
-    .route-support  { background: var(--red-soft); color: var(--red); border: 1.5px solid #f87171; }
-    .route-simulate { background: var(--amber-soft); color: var(--amber); border: 1.5px solid #fbbf24; }
-    .route-offer    { background: var(--purple-soft); color: var(--purple); border: 1.5px solid #a78bfa; }
-    .route-explain  { background: var(--blue-soft); color: var(--blue); border: 1.5px solid #60a5fa; }
-    .route-greeting { background: var(--green-soft); color: var(--green); border: 1.5px solid #34d399; }
+    .route-support  { background: var(--red-soft); color: var(--red); border: 1.4px solid #f87171; }
+    .route-simulate { background: var(--prime-gold-soft); color: #8c620a; border: 1.4px solid #e2c170; }
+    .route-offer    { background: var(--crimson-soft); color: var(--crimson-deep); border: 1.4px solid var(--crimson-border); }
+    .route-explain  { background: #f3eff1; color: #3f2d34; border: 1.4px solid var(--border-strong); }
+    .route-greeting { background: var(--green-soft); color: var(--green); border: 1.4px solid #34d399; }
 
-    .dept-label { font-size: 12px; font-weight: 700; color: #334155; }
-    .agent-reply { font-size: 13.2px; line-height: 1.55; color: var(--text); }
+    .dept-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .agent-reply { font-size: 13.3px; line-height: 1.58; color: var(--text); }
 
     .sim-box {
-      border-radius: 9px; padding: 9px 12px; font-size: 12px;
-      background: #fffbeb; border: 1.4px solid #f59e0b; color: #78350f;
+      border-radius: 10px; padding: 10px 13px; font-size: 12px;
+      background: linear-gradient(135deg, #fffbf0, #fdf4dc);
+      border: 1.4px solid #e2b857; color: #694908;
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
-    .sim-box strong { color: #0f172a; font-size: 13px; }
+    .sim-box strong { color: #1c1216; font-size: 13.5px; }
 
     .upsell-box {
-      border-radius: 10px; padding: 11px 13px; font-size: 12.2px; line-height: 1.48;
+      border-radius: 11px; padding: 12px 14px; font-size: 12.2px; line-height: 1.5;
       display: flex; flex-direction: column; gap: 7px;
     }
-    .upsell-box.eligible { background: linear-gradient(135deg, #ecfdf5, #e0f2fe); border: 1.6px solid #10b981; }
-    .upsell-box.blocked { background: #f1f5f9; border: 1.5px dashed #64748b; color: #334155; }
-    .upsell-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; color: var(--navy-dark); font-size: 12px; }
-    .upsell-box.eligible .upsell-head { color: #065f46; }
-    .upsell-actions { display: flex; gap: 8px; margin-top: 2px; }
-    .btn-accept { background: var(--green); color: #fff; border: none; padding: 6px 14px; border-radius: 7px; font-size: 11.8px; font-weight: 700; cursor: pointer; }
-    .btn-decline { background: #ffffff; color: #334155; border: 1.5px solid var(--border-strong); padding: 6px 12px; border-radius: 7px; font-size: 11.8px; font-weight: 600; cursor: pointer; }
-    .upsell-status { font-size: 11.8px; font-weight: 700; color: var(--navy); }
+    .upsell-box.eligible {
+      background: linear-gradient(135deg, #fff5f7, #fdf6e7);
+      border: 1.6px solid var(--crimson);
+    }
+    .upsell-box.blocked {
+      background: #f6f2f4; border: 1.5px dashed #8c767e; color: #47363c;
+    }
+    .upsell-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; color: var(--crimson-deep); font-size: 12.2px; }
+    .upsell-actions { display: flex; gap: 8px; margin-top: 3px; }
+    .btn-accept {
+      background: var(--crimson); color: #fff; border: none;
+      padding: 6px 15px; border-radius: 999px; font-size: 11.8px; font-weight: 700; cursor: pointer;
+    }
+    .btn-accept:hover { background: var(--crimson-deep); }
+    .btn-decline {
+      background: #ffffff; color: #47363c; border: 1.4px solid var(--border-strong);
+      padding: 6px 13px; border-radius: 999px; font-size: 11.8px; font-weight: 600; cursor: pointer;
+    }
+    .upsell-status { font-size: 11.8px; font-weight: 700; color: var(--crimson-deep); }
 
+    /* Composer */
     .composer-wrap {
       padding: 13px 18px 16px; border-top: 1.5px solid var(--border-card);
-      background: #f8fafc; display: flex; flex-direction: column; gap: 10px;
+      background: #ffffff; display: flex; flex-direction: column; gap: 10px;
     }
     .quick-prompts { display: flex; gap: 6px; flex-wrap: wrap; }
     .prompt-chip {
-      border: 1.3px solid #94a3b8; background: #ffffff; color: var(--navy-dark);
-      font-size: 11.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+      border: 1.3px solid var(--crimson-border); background: #fff8f9; color: var(--crimson-deep);
+      font-size: 11.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
       cursor: pointer; transition: all 0.15s ease;
     }
-    .prompt-chip:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .prompt-chip:hover { background: var(--crimson); color: #fff; border-color: var(--crimson); }
 
     .input-row { display: flex; gap: 9px; }
     .input-row input {
-      flex: 1; border: 1.8px solid var(--border-strong); background: #ffffff;
-      border-radius: 10px; padding: 10px 14px; font-size: 13px; color: var(--text); outline: none;
+      flex: 1; border: 1.7px solid var(--border-strong); background: #ffffff;
+      border-radius: 999px; padding: 10px 16px; font-size: 13px; color: var(--text); outline: none;
     }
-    .input-row input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 112, 192, 0.18); }
+    .input-row input:focus { border-color: var(--crimson); box-shadow: 0 0 0 3px rgba(204, 9, 47, 0.15); }
     .send-btn {
-      background: linear-gradient(135deg, var(--navy), var(--blue)); color: #fff;
-      border: none; border-radius: 10px; padding: 0 22px; font-size: 13px; font-weight: 700;
-      cursor: pointer; box-shadow: 0 3px 10px rgba(11, 59, 102, 0.25);
+      background: linear-gradient(135deg, var(--crimson-deep), var(--crimson));
+      color: #fff; border: none; border-radius: 999px; padding: 0 24px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(204, 9, 47, 0.28);
     }
+    .send-btn:hover { background: linear-gradient(135deg, #590014, var(--crimson-deep)); }
     .send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     /* Right Panel: Workflow Schematic */
-    .graph-body { padding: 15px 16px 16px; display: flex; flex-direction: column; gap: 14px; background: #f8fafc; }
+    .graph-body { padding: 15px 16px 16px; display: flex; flex-direction: column; gap: 14px; background: var(--surface-tint); }
     .svg-stage {
-      border: 1.6px solid var(--border-strong); border-radius: 12px;
-      background-color: #eef3f9;
-      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      border: 1.5px solid var(--border-strong); border-radius: 14px;
+      background-color: #f9f5f6;
+      background-image: radial-gradient(#d8c8cd 1px, transparent 1px);
       background-size: 16px 16px; padding: 12px;
     }
     .svg-stage svg { width: 100%; height: auto; display: block; }
     .wf-node rect { transition: all 0.28s ease; }
-    .wf-node.active rect { stroke: #0070c0 !important; stroke-width: 3 !important; filter: drop-shadow(0 0 9px rgba(0, 112, 192, 0.55)); }
+    .wf-node.active rect { stroke: #cc092f !important; stroke-width: 3 !important; filter: drop-shadow(0 0 9px rgba(204, 9, 47, 0.45)); }
     .wf-node.done rect { fill: #d1fae5 !important; stroke: #047857 !important; stroke-width: 2.5 !important; }
     .wf-node.done-warn rect { fill: #fee2e2 !important; stroke: #b91c1c !important; stroke-width: 2.5 !important; }
-    .wf-node.done-hub rect { stroke: #34d399 !important; stroke-width: 3 !important; filter: drop-shadow(0 0 10px rgba(5, 150, 105, 0.5)); }
+    .wf-node.done-hub rect { stroke: #f59e0b !important; stroke-width: 3 !important; filter: drop-shadow(0 0 10px rgba(204, 9, 47, 0.55)); }
 
-    .wf-edge { stroke: #64748b; stroke-width: 2; fill: none; transition: stroke 0.25s ease, stroke-width 0.25s ease; }
-    .wf-edge.active { stroke: #0070c0; stroke-width: 2.8; stroke-dasharray: 6 4; animation: dashFlow 0.7s linear infinite; }
-    .wf-edge.done { stroke: #047857; stroke-width: 2.6; stroke-dasharray: none; }
+    .wf-edge { stroke: #8a757c; stroke-width: 2; fill: none; transition: stroke 0.25s ease, stroke-width 0.25s ease; }
+    .wf-edge.active { stroke: #cc092f; stroke-width: 2.8; stroke-dasharray: 6 4; animation: dashFlow 0.7s linear infinite; }
+    .wf-edge.done { stroke: #cc092f; stroke-width: 2.6; stroke-dasharray: none; }
     @keyframes dashFlow { to { stroke-dashoffset: -20; } }
 
     .trace-card {
-      border: 1.6px solid var(--border-strong); border-radius: 10px;
-      background: #ffffff; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+      border: 1.5px solid var(--border-strong); border-radius: 12px;
+      background: #ffffff; padding: 12px 15px; display: flex; flex-direction: column; gap: 9px;
     }
-    .trace-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--navy-dark); }
+    .trace-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: var(--crimson-deep); }
     .trace-pills { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 11px; }
-    .trace-step { padding: 3px 9px; border-radius: 6px; background: var(--green-soft); color: #065f46; border: 1px solid #34d399; font-weight: 700; }
-    .trace-arrow { color: #475569; font-weight: 800; }
-    .trace-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 8px; border-top: 1.5px solid #e2e8f0; font-size: 11px; }
+    .trace-step { padding: 3px 10px; border-radius: 999px; background: var(--crimson-soft); color: var(--crimson-deep); border: 1px solid var(--crimson-border); font-weight: 700; }
+    .trace-arrow { color: var(--crimson); font-weight: 800; }
+    .trace-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 8px; border-top: 1.5px solid var(--border-soft); font-size: 11px; }
     .trace-kv span { display: block; color: var(--muted); font-size: 10.5px; font-weight: 600; }
     .trace-kv strong { color: var(--text); font-size: 11.5px; word-break: break-all; }
   </style>
@@ -319,10 +365,16 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">BK</div>
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M4 18C4 11.5 7.5 6.5 12 6.5C16.5 6.5 20 11.5 20 18" stroke="#cc092f" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M7.5 18C7.5 13.8 9.5 10.5 12 10.5C14.5 10.5 16.5 13.8 16.5 18" stroke="#7a001b" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="12" cy="17.2" r="2.2" fill="#cc092f"/>
+        </svg>
+      </div>
       <div class="brand-text">
-        <h1 id="t-title">Bank AI · Customer Support, Simulator &amp; Upsell Studio</h1>
-        <p id="t-subtitle">FastAPI · LangGraph · ChatOpenAI · Deterministic Math · LGPD PII-Masked LangSmith</p>
+        <h1 id="t-title">Bank Digital AI · Atendimento, Simulador &amp; Investimentos</h1>
+        <p id="t-subtitle">Demo Educacional · FastAPI · LangGraph · ChatOpenAI · LangSmith LGPD Mascarado</p>
       </div>
     </div>
     <div class="top-right">
@@ -337,14 +389,14 @@
   </header>
 
   <main class="workspace">
-    <!-- SECTION 1 (LEFT): Chat + Product/Scenario + Care-First Upsell -->
+    <!-- SECTION 1 (LEFT): Banking Client Profile + Simulator + Chat + Care-First Upsell -->
     <section class="panel">
       <div class="panel-header">
         <div class="panel-title">
           <span class="step-badge">1</span>
-          <span id="t-panel1">Atendimento, Simulador Bancário &amp; Upsell</span>
+          <span id="t-panel1">Atendimento Digital, Simulador &amp; Ofertas</span>
         </div>
-        <span style="font-size: 11.5px; font-weight: 600; color: var(--muted);" id="thread-display">Sessão: nova</span>
+        <span style="font-size: 11.5px; font-weight: 700; color: var(--muted);" id="thread-display">Sessão: nova</span>
       </div>
 
       <div class="customer-bar">
@@ -400,7 +452,7 @@
           <span class="step-badge">2</span>
           <span id="t-panel2">Esquemático Ao Vivo dos Nós (LangGraph Workflow)</span>
         </div>
-        <span style="font-size: 11.5px; font-weight: 600; color: var(--muted);" id="graph-status">Aguardando mensagem</span>
+        <span style="font-size: 11.5px; font-weight: 700; color: var(--muted);" id="graph-status">Aguardando mensagem</span>
       </div>
 
       <div class="graph-body">
@@ -408,14 +460,14 @@
           <svg viewBox="0 0 660 510" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="hubGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#091f36" />
-                <stop offset="100%" stop-color="#145da0" />
+                <stop offset="0%" stop-color="#7a001b" />
+                <stop offset="100%" stop-color="#cc092f" />
               </linearGradient>
               <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#8a757c" />
               </marker>
               <marker id="arrDone" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#cc092f" />
               </marker>
             </defs>
 
@@ -446,63 +498,63 @@
 
             <!-- NODES -->
             <g id="node-start" class="wf-node">
-              <rect x="24" y="16" width="172" height="50" rx="10" fill="#ffffff" stroke="#0b3b66" stroke-width="1.8" />
-              <text x="110" y="37" text-anchor="middle" fill="#091f36" font-size="11.5" font-weight="700">START · FastAPI</text>
-              <text id="svg-start-sub" x="110" y="53" text-anchor="middle" fill="#475569" font-size="9.5">Pydantic + UUID Sessão</text>
+              <rect x="24" y="16" width="172" height="50" rx="10" fill="#ffffff" stroke="#7a001b" stroke-width="1.8" />
+              <text x="110" y="37" text-anchor="middle" fill="#7a001b" font-size="11.5" font-weight="700">START · FastAPI</text>
+              <text x="110" y="53" text-anchor="middle" fill="#5c4b51" font-size="9.5">Pydantic + UUID Sessão</text>
             </g>
 
             <g id="node-profile" class="wf-node">
-              <rect x="322" y="16" width="240" height="50" rx="10" fill="#ffffff" stroke="#0b3b66" stroke-width="1.8" />
-              <text x="442" y="37" text-anchor="middle" fill="#091f36" font-size="11.5" font-weight="700">Profile &amp; Products</text>
-              <text id="svg-profile-sub" x="442" y="53" text-anchor="middle" fill="#475569" font-size="9.5">CDB/LCI/LCA + Opt-in LGPD</text>
+              <rect x="322" y="16" width="240" height="50" rx="10" fill="#ffffff" stroke="#7a001b" stroke-width="1.8" />
+              <text x="442" y="37" text-anchor="middle" fill="#7a001b" font-size="11.5" font-weight="700">Profile &amp; Products</text>
+              <text x="442" y="53" text-anchor="middle" fill="#5c4b51" font-size="9.5">CDB/LCI/LCA + Opt-in LGPD</text>
             </g>
 
             <g id="node-classify" class="wf-node">
-              <rect x="220" y="114" width="220" height="48" rx="11" fill="url(#hubGrad)" stroke="#091f36" stroke-width="2" />
+              <rect x="220" y="114" width="220" height="48" rx="11" fill="url(#hubGrad)" stroke="#590014" stroke-width="2" />
               <text x="330" y="135" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">classify (Intent Router)</text>
-              <text id="svg-classify-sub" x="330" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Roteamento Determinístico + LLM</text>
+              <text x="330" y="151" text-anchor="middle" fill="#ffd6de" font-size="9.5">Roteamento Determinístico + LLM</text>
             </g>
 
             <g id="node-greeting" class="wf-node">
               <rect x="14" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#047857" stroke-width="1.8" />
               <text x="72" y="224" text-anchor="middle" fill="#065f46" font-size="11" font-weight="700">greeting</text>
-              <text id="svg-greet-sub" x="72" y="241" text-anchor="middle" fill="#475569" font-size="9">Oi / Resolução</text>
+              <text x="72" y="241" text-anchor="middle" fill="#5c4b51" font-size="9">Oi / Resolução</text>
             </g>
 
             <g id="node-explain" class="wf-node">
-              <rect x="142" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#0070c0" stroke-width="1.8" />
-              <text x="200" y="224" text-anchor="middle" fill="#0b3b66" font-size="11" font-weight="700">explain</text>
-              <text id="svg-exp-sub" x="200" y="241" text-anchor="middle" fill="#475569" font-size="9">CDB / LCI / LCA</text>
+              <rect x="142" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#5c4b51" stroke-width="1.8" />
+              <text x="200" y="224" text-anchor="middle" fill="#1c1216" font-size="11" font-weight="700">explain</text>
+              <text x="200" y="241" text-anchor="middle" fill="#5c4b51" font-size="9">CDB / LCI / LCA</text>
             </g>
 
             <g id="node-simulate" class="wf-node">
-              <rect x="272" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.8" />
-              <text x="330" y="224" text-anchor="middle" fill="#92400e" font-size="11" font-weight="700">simulate</text>
-              <text id="svg-sim-sub" x="330" y="241" text-anchor="middle" fill="#475569" font-size="9">Rendimento</text>
+              <rect x="272" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#b88a2e" stroke-width="1.8" />
+              <text x="330" y="224" text-anchor="middle" fill="#7c5812" font-size="11" font-weight="700">simulate</text>
+              <text x="330" y="241" text-anchor="middle" fill="#5c4b51" font-size="9">Rendimento</text>
             </g>
 
             <g id="node-offer" class="wf-node">
-              <rect x="402" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#6d28d9" stroke-width="1.8" />
-              <text x="460" y="224" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="700">offer</text>
-              <text id="svg-off-sub" x="460" y="241" text-anchor="middle" fill="#475569" font-size="9">Gate LGPD</text>
+              <rect x="402" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#cc092f" stroke-width="1.8" />
+              <text x="460" y="224" text-anchor="middle" fill="#7a001b" font-size="11" font-weight="700">offer</text>
+              <text x="460" y="241" text-anchor="middle" fill="#5c4b51" font-size="9">Gate LGPD</text>
             </g>
 
             <g id="node-support" class="wf-node">
-              <rect x="530" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#b91c1c" stroke-width="1.8" />
+              <rect x="530" y="200" width="116" height="56" rx="10" fill="#ffffff" stroke="#991b1b" stroke-width="1.8" />
               <text x="588" y="224" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="700">support</text>
-              <text id="svg-sup-sub" x="588" y="241" text-anchor="middle" fill="#475569" font-size="9">Fraude / Humano</text>
+              <text x="588" y="241" text-anchor="middle" fill="#5c4b51" font-size="9">Fraude / Humano</text>
             </g>
 
             <g id="node-calculator" class="wf-node">
-              <rect x="272" y="284" width="116" height="42" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.6" />
-              <text x="330" y="303" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="700">Python Calc</text>
-              <text x="330" y="317" text-anchor="middle" fill="#78350f" font-size="8.8">expm1 / log1p</text>
+              <rect x="272" y="284" width="116" height="42" rx="9" fill="#fdf6e7" stroke="#b88a2e" stroke-width="1.6" />
+              <text x="330" y="303" text-anchor="middle" fill="#7c5812" font-size="10.5" font-weight="700">Python Calc</text>
+              <text x="330" y="317" text-anchor="middle" fill="#694908" font-size="8.8">expm1 / log1p</text>
             </g>
 
             <g id="node-cache" class="wf-node">
-              <rect x="402" y="284" width="116" height="42" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6" />
-              <text x="460" y="303" text-anchor="middle" fill="#5b21b6" font-size="10.5" font-weight="700">Offer Cache</text>
-              <text x="460" y="317" text-anchor="middle" fill="#6d28d9" font-size="8.8">LRU + Opt-in ✓</text>
+              <rect x="402" y="284" width="116" height="42" rx="9" fill="#fde8ec" stroke="#cc092f" stroke-width="1.6" />
+              <text x="460" y="303" text-anchor="middle" fill="#7a001b" font-size="10.5" font-weight="700">Offer Cache</text>
+              <text x="460" y="317" text-anchor="middle" fill="#cc092f" font-size="8.8">LRU + Opt-in ✓</text>
             </g>
 
             <g id="node-handoff" class="wf-node">
@@ -512,21 +564,21 @@
             </g>
 
             <g id="node-llm" class="wf-node">
-              <rect x="236" y="340" width="178" height="48" rx="10" fill="#ffffff" stroke="#0b3b66" stroke-width="1.8" />
-              <text x="325" y="361" text-anchor="middle" fill="#091f36" font-size="11.2" font-weight="700">ChatOpenAI / Fallback</text>
-              <text id="svg-llm-sub" x="325" y="376" text-anchor="middle" fill="#475569" font-size="9">LangSmith LGPD Masked</text>
+              <rect x="236" y="340" width="178" height="48" rx="10" fill="#ffffff" stroke="#7a001b" stroke-width="1.8" />
+              <text x="325" y="361" text-anchor="middle" fill="#7a001b" font-size="11.2" font-weight="700">ChatOpenAI / Fallback</text>
+              <text x="325" y="376" text-anchor="middle" fill="#5c4b51" font-size="9">LangSmith LGPD Masked</text>
             </g>
 
             <g id="node-upsell" class="wf-node">
-              <rect x="216" y="418" width="228" height="48" rx="10" fill="#ffffff" stroke="#047857" stroke-width="1.8" />
-              <text x="330" y="439" text-anchor="middle" fill="#065f46" font-size="11.2" font-weight="700">Care-First Upsell Gate</text>
-              <text id="svg-upsell-sub" x="330" y="454" text-anchor="middle" fill="#475569" font-size="9">Pós-resolução · Opt-in LGPD</text>
+              <rect x="216" y="418" width="228" height="48" rx="10" fill="#ffffff" stroke="#cc092f" stroke-width="1.8" />
+              <text x="330" y="439" text-anchor="middle" fill="#7a001b" font-size="11.2" font-weight="700">Care-First Upsell Gate</text>
+              <text x="330" y="454" text-anchor="middle" fill="#5c4b51" font-size="9">Pós-resolução · Opt-in LGPD</text>
             </g>
 
             <g id="node-end" class="wf-node">
-              <rect x="518" y="418" width="126" height="48" rx="10" fill="#091f36" stroke="#091f36" stroke-width="1.8" />
+              <rect x="518" y="418" width="126" height="48" rx="10" fill="#7a001b" stroke="#590014" stroke-width="1.8" />
               <text x="581" y="439" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">END · JSON</text>
-              <text x="581" y="454" text-anchor="middle" fill="#cbd5e1" font-size="9">MemorySaver ✓</text>
+              <text x="581" y="454" text-anchor="middle" fill="#ffd6de" font-size="9">MemorySaver ✓</text>
             </g>
           </svg>
         </div>
@@ -534,22 +586,22 @@
         <div class="trace-card">
           <div class="trace-top">
             <span id="t-trace-title">Rastro de Execução (Último Turno)</span>
-            <span id="trace-latency" style="color: var(--blue);">—</span>
+            <span id="trace-latency" style="color: var(--crimson);">—</span>
           </div>
           <div class="trace-pills" id="trace-pills">
             <span style="color: var(--muted); font-size: 11.5px;" id="t-trace-empty">Envie uma mensagem para iluminar o grafo ao vivo.</span>
           </div>
           <div class="trace-meta">
             <div class="trace-kv">
-              <span id="t-meta-thread">Thread UUID</span>
+              <span>Thread UUID</span>
               <strong id="meta-thread">—</strong>
             </div>
             <div class="trace-kv">
-              <span id="t-meta-mode">Modo LLM</span>
+              <span>Modo LLM</span>
               <strong id="meta-mode">—</strong>
             </div>
             <div class="trace-kv">
-              <span id="t-meta-lgpd">Observabilidade</span>
+              <span>Observabilidade</span>
               <strong id="meta-lgpd">LGPD Masked</strong>
             </div>
           </div>
@@ -561,11 +613,11 @@
   <script>
     const I18N = {
       "pt-BR": {
-        title: "Bank AI · Estúdio de Atendimento, Simulação & Upsell",
-        subtitle: "FastAPI · LangGraph · ChatOpenAI · Calculadora Python · LangSmith LGPD Mascarado",
+        title: "Bank Digital AI · Atendimento, Simulador & Investimentos",
+        subtitle: "Demo Educacional · FastAPI · LangGraph · ChatOpenAI · LangSmith LGPD Mascarado",
         uuidPill: "Memória Multi-turn (UUID)",
         lgpdPill: "LGPD: PII Mascarado",
-        panel1: "Atendimento, Simulador Bancário & Upsell",
+        panel1: "Atendimento Digital, Simulador & Ofertas",
         panel2: "Esquemático Ao Vivo dos Nós (LangGraph Workflow)",
         sessionNew: "Sessão: nova",
         sessionPrefix: "Sessão: ",
@@ -582,12 +634,12 @@
         graphDone: "Rota concluída",
         traceTitle: "Rastro de Execução (Último Turno)",
         traceEmpty: "Envie uma mensagem para iluminar o grafo ao vivo.",
-        emptyTitle: "Fluxo «Primeiro Cuidar e Resolver, Depois Upsell»",
-        emptyDesc: "1) Escolha um perfil e cenário acima. 2) Pergunte sobre o produto ou simule o rendimento (o upsell fica em espera). 3) Diga «Obrigado, ficou claro!» para liberar a recomendação sob medida respeitando o opt-in LGPD.",
+        emptyTitle: "Atendimento Bancário «Primeiro Cuidar e Resolver, Depois Ofertar»",
+        emptyDesc: "1) Escolha um cliente e cenário de investimento acima. 2) Tire dúvidas ou simule o rendimento (o upsell aguarda). 3) Diga «Obrigado, ficou claro!» para liberar uma oferta sob medida respeitando o opt-in LGPD.",
         optYes: "Opt-in LGPD: Autorizado ✓",
         optNo: "Opt-in LGPD: Bloqueado ✗",
         balance: "Saldo Demo: R$ ",
-        tier: "Perfil: ",
+        tier: "Segmento: ",
         acceptBtn: "Simular oferta",
         declineBtn: "Agora não",
         acceptedMsg: "✓ Oferta selecionada (simulação demonstrativa).",
@@ -608,11 +660,11 @@
         ]
       },
       "en": {
-        title: "Bank AI · Customer Support, Simulator & Upsell Studio",
-        subtitle: "FastAPI · LangGraph · ChatOpenAI · Deterministic Python Math · LGPD Masked LangSmith",
+        title: "Bank Digital AI · Support, Simulator & Investments",
+        subtitle: "Educational Demo · FastAPI · LangGraph · ChatOpenAI · LGPD Masked LangSmith",
         uuidPill: "Multi-turn Memory (UUID)",
         lgpdPill: "LGPD: PII Masked",
-        panel1: "Support Chat, Bank Simulator & Upsell",
+        panel1: "Digital Banking Support, Simulator & Offers",
         panel2: "Live LangGraph Node Schematic",
         sessionNew: "Session: new",
         sessionPrefix: "Session: ",
@@ -629,12 +681,12 @@
         graphDone: "Route completed",
         traceTitle: "Execution Trace (Last Turn)",
         traceEmpty: "Send a message to illuminate the live LangGraph workflow.",
-        emptyTitle: "Care-First, Profile-Based Upsell Workflow",
+        emptyTitle: "Care-First Digital Banking & Profile-Based Upsell",
         emptyDesc: "1) Pick an investor profile and scenario above. 2) Ask to explain or simulate a product (upsell stays paused). 3) Say 'Thanks, got it!' to unlock a tailored offer respecting LGPD marketing_opt_in.",
         optYes: "LGPD Opt-in: Authorized ✓",
         optNo: "LGPD Opt-in: Blocked ✗",
         balance: "Demo Balance: R$ ",
-        tier: "Tier: ",
+        tier: "Segment: ",
         acceptBtn: "Explore offer",
         declineBtn: "Not now",
         acceptedMsg: "✓ Demo offer noted (simulation only).",
@@ -742,8 +794,9 @@
 
       const active = state.customers.find((c) => c.id === state.selectedCustomerId);
       if (active) {
+        const isPrime = active.tier.toLowerCase().includes("prime");
         const chips = [
-          { text: t.tier + active.tier, cls: "meta-chip" },
+          { text: t.tier + active.tier, cls: isPrime ? "meta-chip tier-prime" : "meta-chip" },
           { text: t.balance + active.balance_demo, cls: "meta-chip" },
           { text: active.marketing_opt_in ? t.optYes : t.optNo, cls: active.marketing_opt_in ? "meta-chip opt-yes" : "meta-chip opt-no" }
         ];
