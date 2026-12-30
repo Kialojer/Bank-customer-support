@@ -1,5 +1,15 @@
 # Bank Customer Support AI · LangGraph, FastAPI & LGPD Observability
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-CC092F?style=for-the-badge&logo=vercel&logoColor=white)](https://bank-customer-support.vercel.app)
+[![Integration Tests](https://github.com/Kialojer/Bank-customer-support/actions/workflows/tests.yml/badge.svg)](https://github.com/Kialojer/Bank-customer-support/actions/workflows/tests.yml)
+
+> **Teste a interface ao vivo (Live Interactive Demo):**
+> **[https://bank-customer-support.vercel.app](https://bank-customer-support.vercel.app)**
+>
+> - **Interactive Two-Panel UI (PT-BR / EN):** [bank-customer-support.vercel.app](https://bank-customer-support.vercel.app)
+> - **Swagger / OpenAPI Docs:** [bank-customer-support.vercel.app/docs](https://bank-customer-support.vercel.app/docs)
+> - **Observability & LGPD Status:** [bank-customer-support.vercel.app/api/observability](https://bank-customer-support.vercel.app/api/observability)
+
 **Kiarash Torabi** — projeto de portfólio educacional inspirado na arquitetura de
 [AI-Telecom-Customer-Support](https://github.com/Kialojer/AI-Telecom-Customer-Support),
 com **interface web interativa de 2 painéis (PT-BR / EN)**, memória multi-turno
