@@ -466,7 +466,11 @@ class DocumentExtractionAndEvalTests(unittest.TestCase):
     def test_31_greeting_fast_path_skips_llm_call(self):
         with patch.object(llm, "explain_with_openai") as provider:
             res = graph.respond(graph.DemoMessage(message="Hello", language="en"), use_llm=True)
+            done = graph.respond(graph.DemoMessage(message="Thanks, all good!", language="en"), use_llm=True)
         self.assertEqual(res["intent"], "greeting")
+        self.assertIn("Ana Silva", res["reply"])
+        self.assertIn("How can I help you today", res["reply"])
+        self.assertIn("simulate it for you", done["reply"])
         provider.assert_not_called()
 
 

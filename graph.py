@@ -382,19 +382,21 @@ def greeting(state: AgentState) -> dict:
         )
         if pt:
             reply = (
-                f"Que otimo saber que ficou tudo claro, {customer['name']}! "
-                f"Alias, considerando {usage_note}, quero compartilhar uma opcao sob medida: {upsell_offer}"
+                f"Que ótimo saber que ficou tudo claro, {customer['name']}! "
+                f"Nosso banco tem uma oferta especial demo para o seu perfil ({usage_note}): "
+                f"{upsell_offer} Ela pode trazer um rendimento líquido maior — gostaria que eu simulasse para você?"
             )
         else:
             reply = (
                 f"Glad everything is clear, {customer['name']}! "
-                f"By the way, based on {usage_note}, I'd like to share a tailored option: {upsell_offer}"
+                f"Our bank has a special demo offer for your profile ({usage_note}): "
+                f"{upsell_offer} It can give you a higher net return — would you like me to simulate it for you?"
             )
     elif resolved:
         if pt:
             reply = (
-                f"Que otimo saber que ficou tudo claro, {customer['name']}! "
-                "Sempre que precisar simular CDB, LCI ou LCA ficticios, estou por aqui."
+                f"Que ótimo saber que ficou tudo claro, {customer['name']}! "
+                "Sempre que precisar simular CDB, LCI ou LCA fictícios, estou por aqui."
             )
         else:
             reply = (
@@ -403,9 +405,9 @@ def greeting(state: AgentState) -> dict:
             )
     else:
         reply = (
-            "Ola! Posso explicar CDB, LCI e LCA ficticios ou simular o produto selecionado."
+            f"Olá, {customer['name']}! Como posso ajudar você hoje com seus investimentos fictícios (CDB, LCI ou LCA)?"
             if pt
-            else "Hello! I can explain fictional CDB, LCI and LCA products or simulate the selected offer."
+            else f"Hello, {customer['name']}! How can I help you today with your fictional CDB, LCI, or LCA investments?"
         )
     return {
         "reply": reply,
