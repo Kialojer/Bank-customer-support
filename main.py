@@ -1,14 +1,23 @@
 """FastAPI ingress with interactive two-panel UI, LangGraph banking demo, and LangSmith diagnostics."""
 # kiarash
+import json
 import os
 import time
 from copy import deepcopy
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Any, Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
+
+from extractor import (
+    MAX_UPLOAD_BYTES,
+    SAMPLE_DOCUMENTS,
+    ExtractionResult,
+    extract_contract,
+    extract_text_from_pdf,
+)
 
 from graph import (
     CATALOGUE_VERSION,
@@ -32,9 +41,11 @@ from products import (
     get_demo_customer,
 )
 
-app = FastAPI(title="Bank Customer Support Demo", version="2.0.0")
+app = FastAPI(title="Bank Customer Support & Document Extraction Studio", version="3.0.0")
 
-INDEX_HTML_PATH = Path(__file__).resolve().parent / "static" / "index.html"
+BASE_DIR = Path(__file__).resolve().parent
+INDEX_HTML_PATH = BASE_DIR / "static" / "index.html"
+LATEST_EVAL_PATH = BASE_DIR / "eval" / "results" / "latest.json"
 
 INTENT_META = {
     "pt-BR": {
@@ -103,6 +114,11 @@ class ChatRequest(BaseModel):
     scenario: Scenario = Field(default_factory=Scenario)
     customer_id: str | None = None
     thread_id: str | None = None
+
+
+class ExtractTextRequest(BaseModel):
+    text: str = Field(min_length=10, max_length=15000)
+    mode: Literal["text_llm", "multimodal"] = "text_llm"
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -179,6 +195,61 @@ def observability_status() -> dict:
 @app.get("/products", response_model=list[Product])
 def products() -> list[Product]:
     return list(PRODUCTS.values())
+
+
+@app.get("/api/extract/samples")
+def list_extraction_samples() -> dict[str, Any]:
+    return {"samples": SAMPLE_DOCUMENTS}
+
+
+@app.post("/api/extract", response_model=ExtractionResult)
+def extract_from_text(payload: ExtractTextRequest) -> ExtractionResult:
+    return extract_contract(text=payload.text, mode=payload.mode)
+
+
+@app.post("/api/extract/file", response_model=ExtractionResult)
+def extract_from_file(
+    file: Annotated[UploadFile, File()],
+    mode: Annotated[Literal["text_llm", "multimodal"], Form()] = "text_llm",
+) -> ExtractionResult:
+    filename = (file.filename or "").lower()
+    try:
+        data = file.file.read(MAX_UPLOAD_BYTES + 1)
+    finally:
+        file.file.close()
+
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "File exceeds 8 MB limit.")
+
+    if filename.endswith(".pdf"):
+        try:
+            text = extract_text_from_pdf(data)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return extract_contract(text=text, mode="text_llm")
+
+    if filename.endswith((".png", ".jpg", ".jpeg", ".webp")):
+        mime = "image/png" if filename.endswith(".png") else "image/webp" if filename.endswith(".webp") else "image/jpeg"
+        return extract_contract(image_bytes=data, image_mime=mime, mode="multimodal")
+
+    if filename.endswith(".txt"):
+        text = data.decode("utf-8", errors="ignore").strip()
+        if len(text) < 10:
+            raise HTTPException(422, "Text file is too short to extract.")
+        return extract_contract(text=text, mode=mode)
+
+    raise HTTPException(422, "Upload a .pdf, .txt, .png, .jpg, or .webp document.")
+
+
+@app.get("/api/eval")
+def latest_extraction_eval() -> dict[str, Any]:
+    if not LATEST_EVAL_PATH.is_file():
+        return {"available": False}
+    try:
+        report = json.loads(LATEST_EVAL_PATH.read_text(encoding="utf-8"))
+        return {"available": True, "report": report}
+    except (OSError, json.JSONDecodeError):
+        return {"available": False}
 
 
 @app.get("/api/customers")

@@ -199,6 +199,47 @@
       font-size: 10.5px; font-weight: 700; color: var(--muted);
       text-transform: uppercase; letter-spacing: 0.35px; white-space: nowrap;
     }
+
+    /* Right Panel Studio Tabs & Extractor */
+    .r-tabs { display: flex; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 10px; border: 1px solid var(--border-card); }
+    .r-tab-btn {
+      border: none; background: transparent; color: var(--text-secondary);
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    }
+    .r-tab-btn.active { background: var(--crimson); color: #ffffff; box-shadow: 0 2px 6px rgba(204,9,47,0.25); }
+    .r-pane { display: none; padding: 15px 18px 18px; flex-direction: column; gap: 12px; background: #ffffff; }
+    .r-pane.active { display: flex; }
+    .ext-samples { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ext-chip {
+      border: 1.2px solid var(--crimson-border); background: var(--crimson-soft); color: var(--crimson-deep);
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .ext-chip:hover { background: var(--crimson); color: #ffffff; }
+    .ext-textarea {
+      width: 100%; min-height: 112px; border: 1.4px solid var(--border-strong); border-radius: 10px;
+      padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.8px; line-height: 1.48; color: var(--text); resize: vertical;
+    }
+    .ext-controls { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .ext-json {
+      background: #0f172a; color: #e2e8f0; padding: 11px 13px; border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.3px; line-height: 1.5; max-height: 220px; overflow: auto; white-space: pre-wrap;
+    }
+    .ext-badges { display: flex; gap: 7px; flex-wrap: wrap; }
+    .e-badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .e-ok { background: var(--green-soft); color: var(--green); border: 1px solid #34d399; }
+    .e-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid #fbbf24; }
+    .e-err { background: var(--red-soft); color: var(--red); border: 1px solid #f87171; }
+    .e-info { background: #f1f5f9; color: var(--text-secondary); border: 1px solid var(--border-strong); }
+    .eval-tbl { width: 100%; border-collapse: collapse; font-size: 11.3px; border: 1px solid var(--border-card); }
+    .eval-tbl th, .eval-tbl td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border-soft); }
+    .eval-tbl th { background: #f8fafc; font-size: 10.3px; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+    .eval-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .eval-kpi { background: #f8fafc; border: 1px solid var(--border-card); border-radius: 10px; padding: 9px 10px; }
+    .eval-kpi span { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .eval-kpi strong { display: block; font-size: 15px; font-weight: 800; color: var(--crimson-deep); margin-top: 2px; }
+    }
     .sc-field select, .sc-field input[type="number"] {
       border: 1.4px solid var(--border-strong); background: #fff; color: var(--text);
       border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 600; outline: none;
@@ -446,17 +487,47 @@
       </div>
     </section>
 
-    <!-- SECTION 2 (RIGHT): Live Graphical Schematic of LangGraph Nodes -->
+    <!-- SECTION 2 (RIGHT): Document Extractor + Live LangGraph + CUAD Field Evals -->
     <section class="panel">
-      <div class="panel-header">
+      <div class="panel-header" style="flex-wrap:wrap;">
         <div class="panel-title">
           <span class="step-badge">2</span>
-          <span id="t-panel2">Esquemático Ao Vivo dos Nós (LangGraph Workflow)</span>
+          <span id="t-panel2">Document Extraction · LangGraph Workflow · Evals</span>
         </div>
-        <span style="font-size: 11.5px; font-weight: 700; color: var(--muted);" id="graph-status">Aguardando mensagem</span>
+        <div class="r-tabs">
+          <button type="button" class="r-tab-btn active" data-rtab="pane-extractor">Contract Extractor</button>
+          <button type="button" class="r-tab-btn" data-rtab="pane-graph">LangGraph</button>
+          <button type="button" class="r-tab-btn" data-rtab="pane-evals">CUAD Evals</button>
+        </div>
       </div>
 
-      <div class="graph-body">
+      <!-- TAB 1: Structured Contract & Document Extractor -->
+      <div class="r-pane active" id="pane-extractor">
+        <div style="font-size:12px; color:var(--text-secondary); line-height:1.45;">
+          Paste a messy financial/commercial contract or upload a <strong>PDF / scanned image</strong> to extract
+          validated JSON with <strong>Schema Validation</strong>, <strong>Anti-Hallucination Grounding</strong>, and automatic return simulation.
+        </div>
+        <div class="ext-samples" id="ext-samples"></div>
+        <textarea class="ext-textarea" id="ext-input" placeholder="Paste unstructured contract text (PT-BR or EN) or click a sample above..."></textarea>
+        <div class="ext-controls">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="ext-mode" style="padding:6px 10px; border-radius:8px; border:1.4px solid var(--border-strong); font-size:11.5px; font-weight:700;">
+              <option value="text_llm">Text + gpt-6-luna ($0.12/1k)</option>
+              <option value="multimodal">Multimodal Vision ($0.45/1k)</option>
+            </select>
+            <input type="file" id="ext-file" accept=".pdf,.txt,.png,.jpg,.jpeg,.webp" style="font-size:11px; max-width:190px;" />
+          </div>
+          <button type="button" class="send-btn" id="ext-run-btn" style="padding:8px 16px; font-size:12px;">Extract JSON</button>
+        </div>
+        <div id="ext-output" style="display:flex; flex-direction:column; gap:9px;"></div>
+      </div>
+
+      <!-- TAB 2: Live Graphical Schematic of LangGraph Nodes -->
+      <div class="r-pane" id="pane-graph">
+        <div style="display:flex; justify-content:flex-end;">
+          <span style="font-size: 11.5px; font-weight: 700; color: var(--muted);" id="graph-status">Aguardando mensagem</span>
+        </div>
+        <div class="graph-body" style="padding:0;">
         <div class="svg-stage">
           <svg viewBox="0 0 660 510" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -607,6 +678,16 @@
             </div>
           </div>
         </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CUAD-Style Field-Level Precision / Recall Evals -->
+      <div class="r-pane" id="pane-evals">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:12.5px; color:var(--text);" id="eval-sub">CUAD-Style Field Precision &amp; Recall Benchmark</strong>
+          <button type="button" class="reset-btn" id="eval-refresh-btn">Refresh</button>
+        </div>
+        <div id="eval-panel-body"></div>
       </div>
     </section>
   </main>
@@ -1034,6 +1115,143 @@
     $("lang-pt").onclick = () => { state.lang = "pt-BR"; applyTranslations(); };
     $("lang-en").onclick = () => { state.lang = "en"; applyTranslations(); };
 
+    async function loadExtractionSamples() {
+      try {
+        const res = await fetch("/api/extract/samples");
+        const data = await res.json();
+        const wrap = $("ext-samples");
+        wrap.innerHTML = "";
+        (data.samples || []).forEach((s, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "ext-chip";
+          b.textContent = s.title;
+          b.onclick = () => { $("ext-input").value = s.text; $("ext-file").value = ""; };
+          wrap.appendChild(b);
+          if (idx === 0 && !$("ext-input").value) $("ext-input").value = s.text;
+        });
+      } catch (_) {}
+    }
+
+    function renderExtractionResult(r) {
+      const out = $("ext-output");
+      const simHtml = r.simulation_preview && r.simulation_preview.estimated_net_total != null
+        ? `<div class="e-badge e-ok" style="border-radius:8px; padding:7px 10px;">
+             Auto-Simulated via Python Calc: R$ ${r.simulation_preview.amount.toFixed(2)} for ${r.simulation_preview.days}d @ ${(r.simulation_preview.annual_rate * 100).toFixed(2)}% p.a. → Net R$ ${r.simulation_preview.estimated_net_total.toFixed(2)}
+           </div>`
+        : "";
+      const flagHtml = (r.hallucination_flags && r.hallucination_flags.length)
+        ? `<div class="e-badge e-err" style="border-radius:8px; padding:7px 10px;">Hallucination Flags: ${r.hallucination_flags.map(f => `${f.field} (${f.reason})`).join("; ")}</div>`
+        : "";
+      out.innerHTML = `
+        <div class="ext-badges">
+          <span class="e-badge ${r.schema_valid ? "e-ok" : "e-err"}">${r.schema_valid ? "Schema Valid ✓" : "Schema Error ✕"}</span>
+          <span class="e-badge ${r.grounding_score >= 0.8 ? "e-ok" : "e-warn"}">Grounding: ${(r.grounding_score * 100).toFixed(0)}%</span>
+          <span class="e-badge ${r.hallucination_flags.length === 0 ? "e-ok" : "e-err"}">Hallucinations: ${r.hallucination_flags.length}</span>
+          <span class="e-badge e-info">${r.mode} · ${r.model} · ${r.latency_ms}ms</span>
+        </div>
+        ${flagHtml}
+        ${simHtml}
+        <pre class="ext-json">${JSON.stringify({ extracted: r.extracted, evidence_quotes: r.evidence_quotes }, null, 2)}</pre>
+      `;
+    }
+
+    $("ext-run-btn").onclick = async () => {
+      const btn = $("ext-run-btn");
+      btn.disabled = true;
+      btn.textContent = "Extracting...";
+      try {
+        const fileInput = $("ext-file");
+        const mode = $("ext-mode").value;
+        let res;
+        if (fileInput.files && fileInput.files[0]) {
+          const fd = new FormData();
+          fd.append("file", fileInput.files[0]);
+          fd.append("mode", mode);
+          res = await fetch("/api/extract/file", { method: "POST", body: fd });
+        } else {
+          const text = $("ext-input").value.trim();
+          if (text.length < 10) { alert("Paste a contract or upload a PDF/image first."); return; }
+          res = await fetch("/api/extract", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, mode })
+          });
+        }
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Extraction failed");
+        renderExtractionResult(data);
+      } catch (err) {
+        alert("Extraction error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Extract JSON";
+      }
+    };
+
+    async function loadEvalReport() {
+      const body = $("eval-panel-body");
+      try {
+        const res = await fetch("/api/eval");
+        const data = await res.json();
+        if (!data.available) {
+          body.innerHTML = `<div style="font-size:12px; color:var(--muted);">Run <code>python -m eval.contract_eval</code> to generate field-level Precision/Recall report.</div>`;
+          return;
+        }
+        const r = data.report;
+        const s = r.summary;
+        $("eval-sub").textContent = `${r.documents_count} docs · ${r.model} · P95=${r.latency.p95_ms}ms`;
+        const rows = Object.entries(r.per_field || {}).map(([field, m]) => `
+          <tr>
+            <td><strong>${field}</strong></td>
+            <td>${(m.precision * 100).toFixed(1)}%</td>
+            <td>${(m.recall * 100).toFixed(1)}%</td>
+            <td>${(m.f1 * 100).toFixed(1)}%</td>
+          </tr>
+        `).join("");
+        const tradeoffs = (r.mode_tradeoff || []).map(t => `
+          <tr>
+            <td><strong>${t.mode}</strong></td>
+            <td>${t.cost_per_1k_docs_usd}</td>
+            <td>${t.typical_latency}</td>
+            <td>${t.best_for}</td>
+          </tr>
+        `).join("");
+        body.innerHTML = `
+          <div class="eval-kpi-grid">
+            <div class="eval-kpi"><span>Macro Prec.</span><strong>${(s.macro_precision * 100).toFixed(1)}%</strong></div>
+            <div class="eval-kpi"><span>Macro Recall</span><strong>${(s.macro_recall * 100).toFixed(1)}%</strong></div>
+            <div class="eval-kpi"><span>Schema Valid</span><strong>${(s.schema_validity_rate * 100).toFixed(0)}%</strong></div>
+            <div class="eval-kpi"><span>Grounding</span><strong>${(s.mean_grounding_score * 100).toFixed(1)}%</strong></div>
+          </div>
+          <div style="margin-top:11px;">
+            <table class="eval-tbl">
+              <thead><tr><th>Field</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+          <div style="margin-top:11px;">
+            <table class="eval-tbl">
+              <thead><tr><th>Pipeline Mode</th><th>Cost / 1k</th><th>Latency</th><th>Best For</th></tr></thead>
+              <tbody>${tradeoffs}</tbody>
+            </table>
+          </div>
+        `;
+      } catch (_) {
+        body.innerHTML = `<div style="font-size:12px; color:var(--red);">Could not load evaluation report.</div>`;
+      }
+    }
+
+    document.querySelectorAll(".r-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".r-tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".r-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.rtab).classList.add("active");
+      });
+    });
+    $("eval-refresh-btn").onclick = loadEvalReport;
+
     async function init() {
       try {
         const res = await fetch("/api/customers");
@@ -1042,6 +1260,8 @@
         state.llmMode = data.llm_mode || "deterministic";
       } catch (_) {}
       applyTranslations();
+      loadExtractionSamples();
+      loadEvalReport();
     }
     init();
   </script>

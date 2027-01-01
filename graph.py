@@ -43,7 +43,7 @@ os.environ["LANGSMITH_TRACING"] = "false"
 os.environ["LANGCHAIN_TRACING_V2"] = "false"
 
 DEFAULT_LANGSMITH_PROJECT = "Bank-Customer-Support"
-PROMPT_VERSION = "v1.2"
+PROMPT_VERSION = "v2.0-luna-fast"
 CATALOGUE_VERSION = "bank-demo-v1"
 
 # LGPD PII Masking rules for LangSmith traces (Brazil CPF, Email, Phone)
@@ -412,6 +412,7 @@ def greeting(state: AgentState) -> dict:
         "resolved_signal": resolved,
         "usage_note": usage_note,
         "upsell_offer": upsell_offer,
+        "messages": [{"role": "assistant", "content": reply}],
     }
 
 
@@ -531,9 +532,10 @@ def build_graph():
         lambda s: s["intent"],
         {name: name for name in ("support", "greeting", "explain", "simulate", "offer")},
     )
-    for name in ("greeting", "explain", "simulate", "offer"):
+    for name in ("explain", "simulate", "offer"):
         builder.add_edge(name, "optional_explanation")
     builder.add_edge("optional_explanation", END)
+    builder.add_edge("greeting", END)
     builder.add_edge("support", END)
     serde = JsonPlusSerializer(
         allowed_msgpack_modules=[

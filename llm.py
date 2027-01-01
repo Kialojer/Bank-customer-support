@@ -1,6 +1,3 @@
-"""ChatOpenAI explanation & classification adapter with OPENAI_BASE_URL and deterministic fallback."""
-
-# kiarash t.n
 import json
 import os
 from typing import Literal
@@ -10,22 +7,17 @@ from langchain_openai import ChatOpenAI
 
 load_dotenv()
 
-DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
+DEFAULT_OPENAI_MODEL = "gpt-6-luna"
 VALID_INTENTS = ("support", "simulate", "explain", "greeting", "offer")
 
 
 def is_llm_configured() -> bool:
-    """Return True when OPENAI_API_KEY is present and USE_OPENAI is not explicitly false."""
     if os.getenv("USE_OPENAI", "true").strip().lower() == "false":
         return False
     return bool(os.getenv("OPENAI_API_KEY", "").strip())
 
 
 def get_chat_model(temperature: float = 0.3) -> ChatOpenAI | None:
-    """Return a ChatOpenAI instance (auto-traced by LangSmith) when OPENAI_API_KEY is set.
-
-    Supports OPENAI_BASE_URL for local/on-premise OpenAI-compatible servers (Ollama, vLLM).
-    """
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
     if not api_key:
         return None
@@ -34,21 +26,24 @@ def get_chat_model(temperature: float = 0.3) -> ChatOpenAI | None:
     kwargs: dict = {
         "model": model,
         "api_key": api_key,
-        "temperature": temperature,
         "timeout": 20,
         "max_retries": 0,
     }
     if base_url:
         kwargs["base_url"] = base_url
+        kwargs["temperature"] = temperature
     else:
         kwargs["store"] = False
+        if model.startswith("gpt-6"):
+            kwargs["reasoning_effort"] = "none"
+        else:
+            kwargs["temperature"] = temperature
     return ChatOpenAI(**kwargs)
 
 
 def classify_intent_with_llm(
     message: str,
 ) -> Literal["support", "simulate", "explain", "greeting", "offer"]:
-    """Classify ambiguous messages with ChatOpenAI; falls back to 'explain'."""
     llm = get_chat_model(temperature=0.0)
     if llm is None:
         return "explain"
@@ -59,12 +54,7 @@ def classify_intent_with_llm(
                     "role": "system",
                     "content": (
                         "Classify the banking support message into exactly one word: "
-                        "support (fraud, human agent, cancellation, technical error, complaint), "
-                        "simulate (yield, return, calculation, liquidity, withdrawal estimate), "
-                        "offer (product recommendation, upgrade, promotions, cross-sell), "
-                        "greeting (hello, hi, thank you, resolved), or "
-                        "explain (product explanation or general question). "
-                        "Reply with only the single category word."
+                        "support, simulate, offer, greeting, or explain."
                     ),
                 },
                 {"role": "user", "content": message},
@@ -85,10 +75,6 @@ def explain_with_openai(
     facts: dict,
     fallback: str,
 ) -> tuple[str, Literal["openai", "fallback"]]:
-    """Explain grounded deterministic banking facts via ChatOpenAI.
-
-    Keeps provider errors private and always retains the deterministic fallback.
-    """
     llm = get_chat_model(temperature=0.3)
     if llm is None:
         return fallback, "fallback"

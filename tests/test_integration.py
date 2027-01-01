@@ -151,12 +151,13 @@ class ChatOpenAIAndFallbackTests(unittest.TestCase):
         mock_chat = self._mock_chat("Explained clearly in English.")
         with patch.dict(
             os.environ,
-            {"OPENAI_API_KEY": "sk-test-only", "OPENAI_MODEL": "gpt-4o-mini", "OPENAI_BASE_URL": ""},
+            {"OPENAI_API_KEY": "sk-test-only", "OPENAI_MODEL": "gpt-6-luna", "OPENAI_BASE_URL": ""},
         ), patch.object(llm, "ChatOpenAI", return_value=mock_chat) as chat_cls:
             res = graph.respond(graph.DemoMessage(message="Explain this product", language="en"), use_llm=True)
         self.assertEqual(res["mode"], "openai")
         self.assertEqual(res["reply"], "Explained clearly in English.")
         self.assertIs(chat_cls.call_args.kwargs["store"], False)
+        self.assertEqual(chat_cls.call_args.kwargs["reasoning_effort"], "none")
 
     def test_13_custom_openai_base_url_for_local_llm(self):
         mock_chat = self._mock_chat("Local Ollama banking answer.")
@@ -391,6 +392,82 @@ class LangSmithObservabilityAndUITests(unittest.TestCase):
         self.assertIn("<EMAIL>", masked["input"])
         self.assertIn("<PHONE>", masked["input"])
         self.assertNotIn("123.456.789-00", masked["input"])
+
+
+class DocumentExtractionAndEvalTests(unittest.TestCase):
+    """Structured contract extraction, Schema Validation, Grounding Guard, and CUAD-style evals."""
+
+    def setUp(self):
+        self.client = TestClient(main.app)
+        self._env = patch.dict(os.environ, {"OPENAI_API_KEY": "", "USE_OPENAI": "false"})
+        self._env.start()
+        self.addCleanup(self._env.stop)
+
+    def test_28_extract_messy_contract_normalizes_dates_units_and_simulates(self):
+        res = self.client.post(
+            "/api/extract",
+            json={
+                "text": (
+                    "CERTIFICADO LCI — Emissor: Credito Sul\n"
+                    "Vigencia: 15/06/2027 com prazo de 6 meses.\n"
+                    "Taxa: 10,5% a.a., aplicacao minima de mil reais, isento de IR.\n"
+                    "Rescisao antecipada vedada antes do vencimento."
+                ),
+                "mode": "text_llm",
+            },
+        )
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        ext = body["extracted"]
+        self.assertTrue(body["schema_valid"])
+        self.assertEqual(body["hallucination_flags"], [])
+        self.assertEqual(ext["document_type"], "LCI")
+        self.assertEqual(ext["effective_date"], "2027-06-15")
+        self.assertEqual(ext["term_days"], 180)
+        self.assertEqual(ext["annual_rate_pct"], 10.5)
+        self.assertEqual(ext["minimum_amount_brl"], 1000.0)
+        self.assertTrue(ext["tax_exempt"])
+        self.assertIsNotNone(body["simulation_preview"])
+
+    def test_29_grounding_guard_catches_hallucinated_rate_and_invalid_date(self):
+        import extractor
+
+        raw = extractor.RawContractExtraction(
+            counterparty_or_issuer="Banco Inventado",
+            document_type="CDB",
+            effective_date="not-a-date",
+            term_days=180,
+            annual_rate_pct=19.9,
+            minimum_amount_brl=500.0,
+        )
+        cleaned, _, errors, flags, score = extractor.validate_and_ground(
+            raw, "CDB Banco Real — Prazo: 180 dias, taxa 11% a.a., minimo R$ 500,00."
+        )
+        self.assertTrue(errors)
+        self.assertIsNone(cleaned.effective_date)
+        flagged_fields = {f.field for f in flags}
+        self.assertIn("annual_rate_pct", flagged_fields)
+        self.assertIn("counterparty_or_issuer", flagged_fields)
+        self.assertLess(score, 1.0)
+
+    def test_30_extract_samples_and_cuad_eval_endpoints(self):
+        samples = self.client.get("/api/extract/samples")
+        self.assertEqual(samples.status_code, 200)
+        self.assertGreaterEqual(len(samples.json()["samples"]), 4)
+
+        ev = self.client.get("/api/eval")
+        self.assertEqual(ev.status_code, 200)
+        data = ev.json()
+        self.assertTrue(data["available"])
+        self.assertEqual(data["report"]["documents_count"], 12)
+        self.assertIn("per_field", data["report"])
+        self.assertIn("termination_clause", data["report"]["per_field"])
+
+    def test_31_greeting_fast_path_skips_llm_call(self):
+        with patch.object(llm, "explain_with_openai") as provider:
+            res = graph.respond(graph.DemoMessage(message="Hello", language="en"), use_llm=True)
+        self.assertEqual(res["intent"], "greeting")
+        provider.assert_not_called()
 
 
 if __name__ == "__main__":

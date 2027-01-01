@@ -1,0 +1,182 @@
+[
+  {
+    "id": "doc-01",
+    "category": "cdb_pt_br",
+    "text": "TERMO DE EMISSAO - CDB POS-FIXADO\nEmissor: Banco Horizonte S.A.\nData de inicio: 15/03/2027 | Prazo total: 2 anos (liquidez diaria).\nRemuneracao contratada: 12,4% a.a. com aporte minimo de R$ 500,00.\nTributacao: sujeito a tabela regressiva de IR.\nRescisao / Resgate antecipado: permitido a qualquer dia util sem multa.",
+    "ground_truth": {
+      "counterparty_or_issuer": "Banco Horizonte S.A.",
+      "document_type": "CDB",
+      "effective_date": "2027-03-15",
+      "term_days": 730,
+      "annual_rate_pct": 12.4,
+      "minimum_amount_brl": 500.0,
+      "tax_exempt": false,
+      "termination_clause": "Rescisao / Resgate antecipado: permitido a qualquer dia util sem multa."
+    }
+  },
+  {
+    "id": "doc-02",
+    "category": "lci_mixed_units",
+    "text": "CERTIFICADO LCI IMOBILIARIO — Emissor: Credito Sul Financeira\nVigencia a partir de 2027-04-01 com carencia e vencimento de 6 meses.\nTaxa prefixada de 10,25% ao ano. Aplicacao minima de mil reais.\nBeneficio fiscal: rendimento isento de IR para pessoa fisica.\nClausula de rescisao: vedado resgate antecipado antes dos 180 dias.",
+    "ground_truth": {
+      "counterparty_or_issuer": "Credito Sul Financeira",
+      "document_type": "LCI",
+      "effective_date": "2027-04-01",
+      "term_days": 180,
+      "annual_rate_pct": 10.25,
+      "minimum_amount_brl": 1000.0,
+      "tax_exempt": true,
+      "termination_clause": "Clausula de rescisao: vedado resgate antecipado antes dos 180 dias."
+    }
+  },
+  {
+    "id": "doc-03",
+    "category": "cuad_msa_en",
+    "text": "MASTER SERVICES AGREEMENT\nEntered into on June 10, 2027 between Meridian Cloud Corp. and Client.\nInitial Term: This agreement shall remain in effect for 12 months from the Effective Date.\nMinimum Annual Commitment: R$ 24.000,00 payable in quarterly installments.\nTermination for Convenience: Either party may terminate with 30 days prior written notice subject to a 10% early termination fee.",
+    "ground_truth": {
+      "counterparty_or_issuer": "Meridian Cloud Corp.",
+      "document_type": "commercial_contract",
+      "effective_date": "2027-06-10",
+      "term_days": 360,
+      "annual_rate_pct": null,
+      "minimum_amount_brl": 24000.0,
+      "tax_exempt": null,
+      "termination_clause": "Termination for Convenience: Either party may terminate with 30 days prior written notice subject to a 10% early termination fee."
+    }
+  },
+  {
+    "id": "doc-04",
+    "category": "lca_agro_en",
+    "text": "Commercial Sheet LCA Agribusiness — Banco Cerrado S.A.\nEffective date: May 05, 2027. Maturity term: 360 days.\nYield: 10.8% p.a. (tax-exempt for individual investors).\nMinimum ticket: R$ 2.500,00.\nTermination: Early redemption unavailable prior to maturity date.",
+    "ground_truth": {
+      "counterparty_or_issuer": "Banco Cerrado S.A.",
+      "document_type": "LCA",
+      "effective_date": "2027-05-05",
+      "term_days": 360,
+      "annual_rate_pct": 10.8,
+      "minimum_amount_brl": 2500.0,
+      "tax_exempt": true,
+      "termination_clause": "Termination: Early redemption unavailable prior to maturity date."
+    }
+  },
+  {
+    "id": "doc-05",
+    "category": "cdb_written_pt_date",
+    "text": "NOTA DE CDB CORPORATIVO\nBanco Emissor: Banco Atlantico Digital\nEmitido em 20 de janeiro de 2027 com prazo de 365 dias.\nRendimento: 11,8% a.a., sujeito a IR conforme legislacao vigente.\nAporte minimo: R$ 1.500,00.\nResgate antecipado permitido apos D+1 sem penalidade.",
+    "ground_truth": {
+      "counterparty_or_issuer": "Banco Atlantico Digital",
+      "document_type": "CDB",
+      "effective_date": "2027-01-20",
+      "term_days": 365,
+      "annual_rate_pct": 11.8,
+      "minimum_amount_brl": 1500.0,
+      "tax_exempt": false,
+      "termination_clause": "Resgate antecipado permitido apos D+1 sem penalidade."
+    }
+  },
+  {
+    "id": "doc-06",
+    "category": "cuad_supply_pt",
+    "text": "CONTRATO COMERCIAL DE FORNECIMENTO\nCelebrado em 01/08/2027 entre Atlas Logistica Ltda. e Contratante.\nVigencia contratual: 24 meses renovaveis automaticamente.\nValor minimo mensal: R$ 8.500,00.\nClausula de rescisao: aviso previo de 60 dias ou multa de 15% sobre o saldo.",
+    "ground_truth": {
+      "counterparty_or_issuer": "Atlas Logistica Ltda.",
+      "document_type": "commercial_contract",
+      "effective_date": "2027-08-01",
+      "term_days": 720,
+      "annual_rate_pct": null,
+      "minimum_amount_brl": 8500.0,
+      "tax_exempt": null,
+      "termination_clause": "Clausula de rescisao: aviso previo de 60 dias ou multa de 15% sobre o saldo."
+    }
+  },
+  {
+    "id": "doc-07",
+    "category": "lci_half_year_text",
+    "text": "LCI CREDITO IMOBILIARIO PREMIUM\nEmissor: Caixa Paulista S.A.\nData base: 2027/02/14. Carencia: seis meses.\nRetorno: 9,9% a.a. com isencao de IR.\nAporte minimo de R$ 5.000,00.\nCancelamento nao permitido durante o periodo de carencia.",
+    "ground_truth": {
+      "counterparty_or_issuer": "Caixa Paulista S.A.",
+      "document_type": "LCI",
+      "effective_date": "2027-02-14",
+      "term_days": 180,
+      "annual_rate_pct": 9.9,
+      "minimum_amount_brl": 5000.0,
+      "tax_exempt": true,
+      "termination_clause": "Cancelamento nao permitido durante o periodo de carencia."
+    }
+  },
+  {
+    "id": "doc-08",
+    "category": "cuad_saas_no_rate",
+    "text": "SAAS SUBSCRIPTION AGREEMENT\nEffective March 12, 2027 between Northstar Analytics Inc. and Subscriber.\nDuration: one year initial subscription term.\nMinimum annual fee: R$ 12.000,00.\nTermination: Non-renewal requires 45 days written notice before term end.",
+    "ground_truth": {
+      "counterparty_or_issuer": "Northstar Analytics Inc.",
+      "document_type": "commercial_contract",
+      "effective_date": "2027-03-12",
+      "term_days": 365,
+      "annual_rate_pct": null,
+      "minimum_amount_brl": 12000.0,
+      "tax_exempt": null,
+      "termination_clause": "Termination: Non-renewal requires 45 days written notice before term end."
+    }
+  },
+  {
+    "id": "doc-09",
+    "category": "lca_short_term",
+    "text": "EMISSAO LCA SAFRA 2027\nEmissor: Banco Veredas Agro\nInicio: 10/09/2027. Prazo de vencimento: 270 dias.\nTaxa: 10,4% a.a. | Isento de IR.\nMinimo: R$ 1.000,00.\nRescisao antecipada bloqueada ate o vencimento.",
+    "ground_truth": {
+      "counterparty_or_issuer": "Banco Veredas Agro",
+      "document_type": "LCA",
+      "effective_date": "2027-09-10",
+      "term_days": 270,
+      "annual_rate_pct": 10.4,
+      "minimum_amount_brl": 1000.0,
+      "tax_exempt": true,
+      "termination_clause": "Rescisao antecipada bloqueada ate o vencimento."
+    }
+  },
+  {
+    "id": "doc-10",
+    "category": "cdb_minimal_missing_fields",
+    "text": "RESUMO CDB LIQUIDEZ\nIssuer: Banco Delta S.A.\nRate: 13.0% per annum (subject to income tax).\nTerm: 90 days.\nMinimum investment: R$ 100,00.",
+    "ground_truth": {
+      "counterparty_or_issuer": "Banco Delta S.A.",
+      "document_type": "CDB",
+      "effective_date": null,
+      "term_days": 90,
+      "annual_rate_pct": 13.0,
+      "minimum_amount_brl": 100.0,
+      "tax_exempt": false,
+      "termination_clause": null
+    }
+  },
+  {
+    "id": "doc-11",
+    "category": "cuad_consulting_pt",
+    "text": "CONTRATO COMERCIAL DE SERVICOS\nAssinado em 05 de novembro de 2027 entre Vertex Engenharia S.A. e Cliente.\nPrazo: 180 dias corridos.\nAporte minimo de contratacao: R$ 15.000,00.\nRescisao imediata em caso de descumprimento grave ou com 15 dias de aviso.",
+    "ground_truth": {
+      "counterparty_or_issuer": "Vertex Engenharia S.A.",
+      "document_type": "commercial_contract",
+      "effective_date": "2027-11-05",
+      "term_days": 180,
+      "annual_rate_pct": null,
+      "minimum_amount_brl": 15000.0,
+      "tax_exempt": null,
+      "termination_clause": "Rescisao imediata em caso de descumprimento grave ou com 15 dias de aviso."
+    }
+  },
+  {
+    "id": "doc-12",
+    "category": "lci_en_style",
+    "text": "LCI FIXED INCOME NOTE\nIssuer: Paulista Real Estate Bank\nDate: 2027-07-22 | Lock-up & Maturity: 365 days.\nAnnual yield: 10.1% p.a. (free of income tax).\nMinimum investment: R$ 3.000,00.\nEarly redemption: not allowed before maturity.",
+    "ground_truth": {
+      "counterparty_or_issuer": "Paulista Real Estate Bank",
+      "document_type": "LCI",
+      "effective_date": "2027-07-22",
+      "term_days": 365,
+      "annual_rate_pct": 10.1,
+      "minimum_amount_brl": 3000.0,
+      "tax_exempt": true,
+      "termination_clause": "Early redemption: not allowed before maturity."
+    }
+  }
+]

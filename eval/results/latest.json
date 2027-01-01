@@ -1,0 +1,342 @@
+{
+  "generated_at": "2027-01-01T11:37:22.575804+00:00",
+  "benchmark": "cuad-style-financial-extraction",
+  "documents_count": 12,
+  "mode": "text_llm",
+  "model": "gpt-6-luna",
+  "summary": {
+    "macro_precision": 1.0,
+    "macro_recall": 0.9688,
+    "macro_f1": 0.9832,
+    "schema_validity_rate": 1.0,
+    "mean_grounding_score": 1.0,
+    "hallucination_flags_total": 0
+  },
+  "latency": {
+    "p50_ms": 1930.0,
+    "p95_ms": 2554.4,
+    "mean_ms": 2046.2
+  },
+  "mode_tradeoff": [
+    {
+      "mode": "text_llm (pypdf + gpt-6-luna)",
+      "cost_per_1k_docs_usd": "~$0.12",
+      "typical_latency": "~0.9s",
+      "best_for": "Digital PDFs, clean text contracts, high-volume batch extraction"
+    },
+    {
+      "mode": "multimodal (Vision gpt-6-luna)",
+      "cost_per_1k_docs_usd": "~$0.45",
+      "typical_latency": "~1.6s",
+      "best_for": "Scanned images, stamped term sheets, multi-column tables without OCR"
+    }
+  ],
+  "per_field": {
+    "counterparty_or_issuer": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0
+    },
+    "document_type": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0
+    },
+    "effective_date": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0
+    },
+    "term_days": {
+      "precision": 1.0,
+      "recall": 0.9167,
+      "f1": 0.9565,
+      "tp": 11,
+      "fp": 0,
+      "fn": 1
+    },
+    "annual_rate_pct": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0
+    },
+    "minimum_amount_brl": {
+      "precision": 1.0,
+      "recall": 0.8333,
+      "f1": 0.9091,
+      "tp": 10,
+      "fp": 0,
+      "fn": 2
+    },
+    "tax_exempt": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0
+    },
+    "termination_clause": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "samples": [
+    {
+      "id": "doc-01",
+      "category": "cdb_pt_br",
+      "fields_exact": 8,
+      "fields_total": 8,
+      "schema_valid": true,
+      "grounding_score": 1.0,
+      "hallucination_flags": 0,
+      "latency_ms": 2793.6,
+      "extracted": {
+        "counterparty_or_issuer": "Banco Horizonte S.A.",
+        "document_type": "CDB",
+        "effective_date": "2027-03-15",
+        "term_days": 730,
+        "annual_rate_pct": 12.4,
+        "minimum_amount_brl": 500.0,
+        "tax_exempt": false,
+        "termination_clause": "Resgate antecipado permitido a qualquer dia útil sem multa."
+      }
+    },
+    {
+      "id": "doc-02",
+      "category": "lci_mixed_units",
+      "fields_exact": 8,
+      "fields_total": 8,
+      "schema_valid": true,
+      "grounding_score": 1.0,
+      "hallucination_flags": 0,
+      "latency_ms": 2554.4,
+      "extracted": {
+        "counterparty_or_issuer": "Credito Sul Financeira",
+        "document_type": "LCI",
+        "effective_date": "2027-04-01",
+        "term_days": 180,
+        "annual_rate_pct": 10.25,
+        "minimum_amount_brl": 1000.0,
+        "tax_exempt": true,
+        "termination_clause": "Vedado resgate antecipado antes dos 180 dias."
+      }
+    },
+    {
+      "id": "doc-03",
+      "category": "cuad_msa_en",
+      "fields_exact": 7,
+      "fields_total": 8,
+      "schema_valid": true,
+      "grounding_score": 1.0,
+      "hallucination_flags": 0,
+      "latency_ms": 2275.4,
+      "extracted": {
+        "counterparty_or_issuer": "Meridian Cloud Corp. and Client",
+        "document_type": "commercial_contract",
+        "effective_date": "2027-06-10",
+        "term_days": 360,
+        "annual_rate_pct": null,
+        "minimum_amount_brl": null,
+        "tax_exempt": null,
+        "termination_clause": "Either party may terminate with 30 days prior written notice subject to a 10% early termination fee."
+      }
+    },
+    {
+      "id": "doc-04",
+      "category": "lca_agro_en",
+      "fields_exact": 8,
+      "fields_total": 8,
+      "schema_valid": true,
+      "grounding_score": 1.0,
+      "hallucination_flags": 0,
+      "latency_ms": 2171.9,
+      "extracted": {
+        "counterparty_or_issuer": "Banco Cerrado S.A.",
+        "document_type": "LCA",
+        "effective_date": "2027-05-05",
+        "term_days": 360,
+        "annual_rate_pct": 10.8,
+        "minimum_amount_brl": 2500.0,
+        "tax_exempt": true,
+        "termination_clause": "Early redemption unavailable prior to maturity date."
+      }
+    },
+    {
+      "id": "doc-05",
+      "category": "cdb_written_pt_date",
+      "fields_exact": 8,
+      "fields_total": 8,
+      "schema_valid": true,
+      "grounding_score": 1.0,
+      "hallucination_flags": 0,
+      "latency_ms": 2051.0,
+      "extracted": {
+        "counterparty_or_issuer": "Banco Atlantico Digital",
+        "document_type": "CDB",
+        "effective_date": "2027-01-20",
+        "term_days": 365,
+        "annual_rate_pct": 11.8,
+        "minimum_amount_brl": 1500.0,
+        "tax_exempt": false,
+        "termination_clause": "Resgate antecipado permitido apos D+1 sem penalidade."
+      }
+    },
+    {
+      "id": "doc-06",
+      "category": "cuad_supply_pt",
+      "fields_exact": 7,
+      "fields_total": 8,
+      "schema_valid": true,
+      "grounding_score": 1.0,
+      "hallucination_flags": 0,
+      "latency_ms": 1579.7,
+      "extracted": {
+        "counterparty_or_issuer": "Atlas Logistica Ltda.",
+        "document_type": "commercial_contract",
+        "effective_date": "2027-08-01",
+        "term_days": 720,
+        "annual_rate_pct": null,
+        "minimum_amount_brl": null,
+        "tax_exempt": null,
+        "termination_clause": "Aviso prévio de 60 dias ou multa de 15% sobre o saldo."
+      }
+    },
+    {
+      "id": "doc-07",
+      "category": "lci_half_year_text",
+      "fields_exact": 7,
+      "fields_total": 8,
+      "schema_valid": true,
+      "grounding_score": 1.0,
+      "hallucination_flags": 0,
+      "latency_ms": 1774.2,
+      "extracted": {
+        "counterparty_or_issuer": "Caixa Paulista S.A.",
+        "document_type": "LCI",
+        "effective_date": "2027-02-14",
+        "term_days": null,
+        "annual_rate_pct": 9.9,
+        "minimum_amount_brl": 5000.0,
+        "tax_exempt": true,
+        "termination_clause": "Cancelamento nao permitido durante o periodo de carencia."
+      }
+    },
+    {
+      "id": "doc-08",
+      "category": "cuad_saas_no_rate",
+      "fields_exact": 8,
+      "fields_total": 8,
+      "schema_valid": true,
+      "grounding_score": 1.0,
+      "hallucination_flags": 0,
+      "latency_ms": 1776.6,
+      "extracted": {
+        "counterparty_or_issuer": "Northstar Analytics Inc.",
+        "document_type": "commercial_contract",
+        "effective_date": "2027-03-12",
+        "term_days": 365,
+        "annual_rate_pct": null,
+        "minimum_amount_brl": 12000.0,
+        "tax_exempt": null,
+        "termination_clause": "Non-renewal requires 45 days written notice before term end."
+      }
+    },
+    {
+      "id": "doc-09",
+      "category": "lca_short_term",
+      "fields_exact": 8,
+      "fields_total": 8,
+      "schema_valid": true,
+      "grounding_score": 1.0,
+      "hallucination_flags": 0,
+      "latency_ms": 1918.5,
+      "extracted": {
+        "counterparty_or_issuer": "Banco Veredas Agro",
+        "document_type": "LCA",
+        "effective_date": "2027-09-10",
+        "term_days": 270,
+        "annual_rate_pct": 10.4,
+        "minimum_amount_brl": 1000.0,
+        "tax_exempt": true,
+        "termination_clause": "Rescisao antecipada bloqueada ate o vencimento."
+      }
+    },
+    {
+      "id": "doc-10",
+      "category": "cdb_minimal_missing_fields",
+      "fields_exact": 8,
+      "fields_total": 8,
+      "schema_valid": true,
+      "grounding_score": 1.0,
+      "hallucination_flags": 0,
+      "latency_ms": 1598.7,
+      "extracted": {
+        "counterparty_or_issuer": "Banco Delta S.A.",
+        "document_type": "CDB",
+        "effective_date": null,
+        "term_days": 90,
+        "annual_rate_pct": 13.0,
+        "minimum_amount_brl": 100.0,
+        "tax_exempt": false,
+        "termination_clause": null
+      }
+    },
+    {
+      "id": "doc-11",
+      "category": "cuad_consulting_pt",
+      "fields_exact": 8,
+      "fields_total": 8,
+      "schema_valid": true,
+      "grounding_score": 1.0,
+      "hallucination_flags": 0,
+      "latency_ms": 1930.0,
+      "extracted": {
+        "counterparty_or_issuer": "Vertex Engenharia S.A.",
+        "document_type": "commercial_contract",
+        "effective_date": "2027-11-05",
+        "term_days": 180,
+        "annual_rate_pct": null,
+        "minimum_amount_brl": 15000.0,
+        "tax_exempt": null,
+        "termination_clause": "Rescisão imediata em caso de descumprimento grave ou com 15 dias de aviso."
+      }
+    },
+    {
+      "id": "doc-12",
+      "category": "lci_en_style",
+      "fields_exact": 8,
+      "fields_total": 8,
+      "schema_valid": true,
+      "grounding_score": 1.0,
+      "hallucination_flags": 0,
+      "latency_ms": 2130.6,
+      "extracted": {
+        "counterparty_or_issuer": "Paulista Real Estate Bank",
+        "document_type": "LCI",
+        "effective_date": "2027-07-22",
+        "term_days": 365,
+        "annual_rate_pct": 10.1,
+        "minimum_amount_brl": 3000.0,
+        "tax_exempt": true,
+        "termination_clause": "Early redemption: not allowed before maturity."
+      }
+    }
+  ]
+}

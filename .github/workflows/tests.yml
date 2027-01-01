@@ -16,6 +16,6 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pip check
-      - run: python -m compileall -q graph.py llm.py main.py products.py test.py test_demo.py tests
+      - run: python -m compileall -q graph.py llm.py main.py products.py extractor.py eval test.py test_demo.py tests
       - run: python -m unittest discover -s tests -v
       - run: python -m unittest test_demo.py -v
